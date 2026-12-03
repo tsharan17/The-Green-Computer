@@ -13,8 +13,8 @@ jobs:
     env:
       GC_TEST_PG_URL: postgresql+psycopg://postgres:postgres@127.0.0.1:5432/postgres
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with: { python-version: "3.12" }
       - run: pip install -e ".[dev,postgres]"
       - run: ruff check .
@@ -24,8 +24,8 @@ jobs:
     runs-on: ubuntu-latest
     defaults: { run: { working-directory: frontend } }
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with: { node-version: "24" }
       - run: npm ci
       - run: npm test
@@ -37,10 +37,10 @@ jobs:
     runs-on: ubuntu-latest
     env: { E2E_CHANNEL: chromium, E2E_PYTHON: python, GC_PYTHON: python }
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with: { node-version: "24" }
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with: { python-version: "3.12" }
       - run: pip install -e backend
       - run: cd frontend && npm ci && npm run build && npx playwright install --with-deps chromium
@@ -49,10 +49,10 @@ jobs:
     # A clean (non-dev) install in public-demo mode, driven like a first-time visitor.
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with: { node-version: "24" }
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with: { python-version: "3.12" }
       - run: cd frontend && npm ci && npm run build
       - run: pip install -e backend
@@ -66,11 +66,16 @@ jobs:
     # UI's production npm dependencies. Fails on any finding with a fix available.
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with: { python-version: "3.12" }
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with: { node-version: "24" }
+      # Audit the backend's installed dependencies as a pinned list. The backend itself is an editable
+      # install that is not on PyPI, and `--strict` fails on anything it skips, so it is left out of the
+      # list; `--all` keeps pip and setuptools in it, upgraded first so the scan does not flag the runner's pip.
+      - run: python -m pip install --upgrade pip
       - run: pip install -e "backend[postgres]" pip-audit
-      - run: pip-audit --skip-editable --strict
+      - run: pip freeze --all --exclude-editable > "$RUNNER_TEMP/requirements.txt"
+      - run: pip-audit --strict --no-deps --disable-pip -r "$RUNNER_TEMP/requirements.txt"
       - run: cd frontend && npm ci && npm audit --omit=dev --audit-level=high
