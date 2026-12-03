@@ -71,6 +71,11 @@ jobs:
         with: { python-version: "3.12" }
       - uses: actions/setup-node@v4
         with: { node-version: "24" }
+      # Audit the backend's installed dependencies as a pinned list. The backend itself is an editable
+      # install that is not on PyPI, and `--strict` fails on anything it skips, so it is left out of the
+      # list; `--all` keeps pip and setuptools in it, upgraded first so the scan does not flag the runner's pip.
+      - run: python -m pip install --upgrade pip
       - run: pip install -e "backend[postgres]" pip-audit
-      - run: pip-audit --skip-editable --strict
+      - run: pip freeze --all --exclude-editable > "$RUNNER_TEMP/requirements.txt"
+      - run: pip-audit --strict --no-deps --disable-pip -r "$RUNNER_TEMP/requirements.txt"
       - run: cd frontend && npm ci && npm audit --omit=dev --audit-level=high
