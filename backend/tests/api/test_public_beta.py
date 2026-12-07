@@ -352,3 +352,23 @@ def test_onnx_library_errors_do_not_reach_the_user_raw():
     with pytest.raises(ModelParseError) as e:
         parse_onnx(b"\x08\x01garbage-not-a-model" * 10)
     assert str(e.value) == "not a valid ONNX file: it could not be decoded"
+
+
+# ---- capability report -------------------------------------------------------------------
+
+
+def test_capability_report_is_operator_only_when_hosted(app, monkeypatch):
+    """It names software versions, settings, paths and install steps, so on the hosted service a
+    signed-in visitor cannot read it; the operator can with the admin token."""
+    with AuthedClient(app, email="caps@example.com") as c:
+        assert c.get(f"{P}/capabilities").status_code == 200  # self-hosted: any signed-in user
+        monkeypatch.setenv("GC_HOSTED", "1")
+        assert c.get(f"{P}/capabilities").status_code == 404  # hosted, no admin token configured
+        monkeypatch.setenv("GC_ADMIN_TOKEN", ADMIN)
+        assert c.get(f"{P}/capabilities").status_code == 401  # a session is not enough
+        assert c.get(f"{P}/capabilities", headers={"Authorization": "Bearer " + "b" * 40}).status_code == 401
+        r = c.get(f"{P}/capabilities", headers={"Authorization": f"Bearer {ADMIN}"})
+        assert r.status_code == 200 and any(x["id"] == "engine" for x in r.json())
+    with TestClient(app) as anon:
+        monkeypatch.delenv("GC_HOSTED")
+        assert anon.get(f"{P}/capabilities").status_code == 401  # self-hosted still needs a session

@@ -21,7 +21,8 @@ from pydantic import ValidationError
 from sqlalchemy.orm import Session
 
 from app.api.v1.routes import project_for
-from app.auth.deps import Ctx, get_db, require_ctx, require_writer
+from app.api.v1.support import require_admin
+from app.auth.deps import Ctx, get_db, optional_ctx, require_ctx, require_writer
 from app.data_loader import load_devices
 from app.engine.datasheet_scan import scan_datasheet
 from app.engine.design_parsers import (
@@ -45,7 +46,7 @@ from app.engine.measure_parsers import (
 )
 from app.engine.vendor_reports import detect, parse_power_csv, parse_report
 from app.engine.workload.onnx_parser import ModelParseError
-from app.security import max_upload_bytes, raw_body
+from app.security import hosted, max_upload_bytes, raw_body
 from app.services import intake
 from app.services.capabilities import capabilities
 
@@ -71,8 +72,17 @@ def validate_device_profile(doc: dict[str, Any], _ctx: Ctx = Depends(require_ctx
     return validate_profile(doc)
 
 
-@router.get("/capabilities")
-def capability_report(request: Request, _ctx: Ctx = Depends(require_ctx)) -> list[dict[str, Any]]:
+def _capabilities_reader(request: Request, ctx: Ctx | None = Depends(optional_ctx)) -> None:
+    """The report names software versions, settings, paths and install steps. On the hosted service only
+    the operator reads it (Bearer GC_ADMIN_TOKEN); a self-hosted install keeps it for signed-in users."""
+    if hosted():
+        require_admin(request)
+    else:
+        require_ctx(request, ctx)
+
+
+@router.get("/capabilities", dependencies=[Depends(_capabilities_reader)])
+def capability_report(request: Request) -> list[dict[str, Any]]:
     return capabilities(request.app.state.engine, request.app.state.email_sender.name,
                         request.app.state.blobs.name)  # fmt: skip
 
