@@ -3,7 +3,6 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { api, auth, history, setWorkspace } from "./api";
 import DecisionBar from "./components/DecisionBar";
 import ErrorBoundary from "./components/ErrorBoundary";
-import ExecutionPanel from "./components/ExecutionPanel";
 import ExportPanel from "./components/ExportPanel";
 import GlobalSearch from "./components/GlobalSearch";
 import { ErrorNote } from "./components/Help";
@@ -374,7 +373,7 @@ function ProjectView({
   // The address is the one source of truth for where the user is: the stepper, the side navigation,
   // the sub-step row and Back / Next all read it.
   const here = locate(area, query.get("tab"));
-  const curTab = here.side?.tab ?? here.step?.tab ?? (area === "recommendations" ? "engine" : "run");
+  const curTab = here.side?.tab ?? here.step?.tab ?? (area === "recommendations" ? "engine" : "verify");
   const recTab = curTab;
   const tab = curTab;
 
@@ -574,8 +573,10 @@ function ProjectView({
       )}
       {area === "verify" && (
         <>
-          {tab === "run" && <ExecutionPanel projectId={projectId} canWrite={canWrite} onMeasured={() => setVerifyKey((k) => k + 1)} />}
-          {tab === "verify" && <VerifyPage key={verifyKey} devices={devices} models={models} onChanged={() => setRes(null)} />}
+          {tab === "verify" && (
+            <VerifyPage key={`${verifyKey}-${plansKey}`} projectId={projectId} res={res} spec={spec} devices={devices} models={models}
+              onChanged={() => setVerifyKey((k) => k + 1)} />
+          )}
           {tab === "history" && <HistoryPanel projectId={projectId} canWrite={canWrite} onRestored={load} />}
           {tab === "export" && <ExportPanel projectId={projectId} canWrite={canWrite} />}
         </>
