@@ -22,6 +22,13 @@ KEY_ID, SECRET, HOOK = "rzp_test_ABCDEFGH123456", "test_secret_value_only_for_te
 ADMIN = "a" * 40
 
 
+@pytest.fixture(autouse=True)
+def _no_real_razorpay_keys(monkeypatch):
+    """Start every test with payments off, whatever keys the developer's .env holds."""
+    for name in ("RAZORPAY_KEY_ID", "RAZORPAY_KEY_SECRET", "RAZORPAY_WEBHOOK_SECRET"):
+        monkeypatch.delenv(name, raising=False)
+
+
 @pytest.fixture()
 def app(tmp_path):
     a = create_app(f"sqlite:///{tmp_path / 'beta.db'}", data_dir=str(tmp_path / "d"))
@@ -303,8 +310,8 @@ def test_a_refund_webhook_marks_the_contribution_refunded(app, razorpay, monkeyp
     monkeypatch.setenv("GC_ADMIN_TOKEN", ADMIN)
     with TestClient(app) as c:
         hook(c, _captured_event("pay_W000004abc", "order_W4abcdef"), "evt_D")
-        refund = {"event": "payment.refunded", "payload": {"payment": {"entity": {"id": "pay_W000004abc"}}}}
-        assert hook(c, refund, "evt_E").status_code == 200
+        refund = {"event": "refund.processed", "payload": {"refund": {"entity": {"id": "rfnd_1", "payment_id": "pay_W000004abc"}}}}
+        assert hook(c, refund, "evt_E").status_code == 200  # only the refund entity: the payment id comes from it
         assert admin(c, "contributions").json()["items"][0]["status"] == "refunded"
 
 

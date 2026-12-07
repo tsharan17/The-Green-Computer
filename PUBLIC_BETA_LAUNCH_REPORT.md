@@ -107,7 +107,7 @@ Order of steps. Each needs your approval:
 4. Render: Manual Deploy → Deploy latest commit. Start-up runs migration 0014 (new tables only).
 5. Razorpay Dashboard (Test Mode) → Webhooks → Add:
    - URL: `https://the-green-computer.onrender.com/api/v1/support/coffee/webhook`
-   - Events: `payment.captured`, `order.paid`, `payment.refunded`
+   - Events: `payment.captured`, `order.paid`, `refund.processed`
    - Secret: choose one, and put the same value in Render as `RAZORPAY_WEBHOOK_SECRET`. Redeploy.
 6. Make one test payment on the live site (Netbanking → any bank → Success). Then check
    `/api/v1/admin/contributions` shows it once, and Razorpay's onboarding step turns green.
