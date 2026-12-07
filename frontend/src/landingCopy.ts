@@ -38,7 +38,6 @@ export const HONEST_TITLE = "Honest numbers";
 export const HONEST_TEXT =
   "Predictions come from a physics model of compute, memory traffic, power and heat. They are labelled **predicted** " +
   "and shown with a best-to-worst-case range. Numbers from a real run are labelled **measured**, and the two are never mixed up.";
-export const HONEST_LINK = "Read how we estimate, and what we do not model →";
 
 export const HARDWARE_TITLE = "From microcontrollers to data-centre GPUs";
 export const HARDWARE: [string, string][] = [

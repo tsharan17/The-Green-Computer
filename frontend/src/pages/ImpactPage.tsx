@@ -259,7 +259,6 @@ export default function ImpactPage({ signedIn = false }: { signedIn?: boolean })
 
         <p className="pub-cta">
           <a className="btn-link primary" href="#/try/robot-vision">See a worked example</a>
-          <a className="btn-link" href="#/how">How we estimate</a>
         </p>
       </article>
     </PublicChrome>

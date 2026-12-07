@@ -48,9 +48,6 @@ for (const scheme of ["light", "dark"] as const) {
     await page.goto("/#/try/robot-vision");
     await expect(page.getByRole("heading", { name: "The answer" })).toBeVisible({ timeout: 30_000 });
     await check("try");
-    await page.goto("/#/how");
-    await expect(page.getByRole("heading", { name: "How we estimate", level: 1 })).toBeVisible();
-    await check("how");
     await page.goto("/#/impact");
     await expect(page.getByRole("heading", { name: "Estimated impact of the Green Computer on the globe" })).toBeVisible();
     await check("impact");
