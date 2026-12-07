@@ -14,6 +14,7 @@ Modelling assumptions (documented in docs/assumptions.md):
 from __future__ import annotations
 
 import math
+import re
 from dataclasses import dataclass, field
 
 import onnx
@@ -95,6 +96,15 @@ def _einsum_macs(equation: str, shapes: list[list[int] | None]) -> float | None:
     return float(_prod(list(sizes.values())))
 
 
+def _library_message(e: Exception) -> str:
+    """The first line of an ONNX library error, capped, with any file path removed: the user needs the
+    reason, not the server's paths or the library's internals."""
+    line = (str(e).strip().splitlines() or ["unknown error"])[0]
+    # A path: an optional drive, then at least two separators ("a/b" in an op name is not a path).
+    line = re.sub(r"(?<![\w.])(?:[A-Za-z]:)?[\\/](?:[^\s'\"\\/]+[\\/])+[^\s'\"]*", "<file>", line)
+    return line[:200]
+
+
 def parse_onnx(
     data: bytes, name: str = "uploaded-model", dynamic_dim_default: int | None = None
 ) -> ParseResult:
@@ -103,7 +113,7 @@ def parse_onnx(
     try:
         model = onnx.load_model_from_string(data)
     except Exception as e:  # protobuf decode errors surface as various types
-        raise ModelParseError(f"not a valid ONNX file: {e}") from e
+        raise ModelParseError("not a valid ONNX file: it could not be decoded") from e
 
     g = model.graph
     for init in g.initializer:
@@ -122,7 +132,7 @@ def parse_onnx(
     try:
         model = shape_inference.infer_shapes(model)
     except Exception as e:
-        raise ModelParseError(f"shape inference failed: {e}") from e
+        raise ModelParseError(f"shape inference failed: {_library_message(e)}") from e
     g = model.graph
 
     shapes: dict[str, list[int]] = {}

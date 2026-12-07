@@ -16,14 +16,25 @@ hardware changes, lets you compare plans, imports measurements from real runs, a
 and files. On this hosted service your models are **analysed, never executed**: timed runs happen
 only on a device you pair yourself.
 
-## 3. Your account
+## 3. Public beta
+
+The service is in **public beta**. Features, predictions and workflows may change, be limited or be
+removed while we test and improve them, and beta features may have errors. Results and performance
+estimates are generated using computational models and available hardware specifications; actual
+performance may vary depending on hardware configuration, implementation, operating conditions and
+workload. Please keep your own copies of anything important (exports are available).
+
+You can send feedback from the site. Sending it is voluntary; we may use your suggestions to improve
+the service without owing you anything for them, and we only reply if you leave an email address.
+
+## 4. Your account
 
 You need a working email address and must keep your password private. You are responsible for what
 happens under your account; tell us if you think someone else has used it. You can delete your
 account at any time from **Account → Delete account**. You must be old enough to agree to these
 terms where you live.
 
-## 4. Your files and results belong to you
+## 5. Your files and results belong to you
 
 You keep every right you have in the models, hardware descriptions, datasheets, logs and other files
 you upload ("your content") and in the results produced from them. By uploading, you let us store
@@ -34,7 +45,7 @@ content.
 You confirm you have the right to upload your content and that doing so does not break a
 confidentiality or licence obligation you owe someone else.
 
-## 5. Predictions are not validated engineering results
+## 6. Predictions are not validated engineering results
 
 Every number says how it was obtained: **measured** (a real run or an imported log), **calibrated**
 (a prediction corrected with your measurements), **predicted** (a physics estimate with a range),
@@ -49,31 +60,37 @@ what-ifs.
 device or a production system, and for meeting the safety, regulatory and certification
 requirements that apply to it.
 
-## 6. Acceptable use
+## 7. Acceptable use
 
 You agree to follow the Acceptable Use Policy. We may suspend an account that breaks it.
 
-## 7. Price, availability and limits
+## 8. Price, availability and limits
 
 The service is currently free. It runs on free hosting tiers and is provided as it is, without a
 promise that it will always be available, fast or free of errors. Usage limits (for example rate
 limits and a 50 MB upload limit) keep it fair and may change. If we ever introduce paid plans, we
 will tell you first and nothing you have will be charged without your agreement.
 
+**Optional contributions.** You may choose to "buy me a coffee": a one-off ₹90 payment taken by
+Razorpay. It is a voluntary contribution to the service's development. It does not buy goods, a
+subscription, support, extra features or higher limits, and the service stays the same whether or
+not you contribute. The payment is processed by Razorpay under its own terms. If you paid by
+mistake or were charged twice, write to {{contact}} with the Razorpay payment id.
+
 To the extent the law allows, we are not liable for indirect or consequential losses, or for
 decisions made on the basis of predictions or recommendations. Nothing in these terms limits
 liability that cannot be limited by law.
 
-## 8. Ending the service
+## 9. Ending the service
 
 You can stop using the service and delete your account at any time. If we close the service, we
 will give at least 30 days' notice by email so you can export your data.
 
-## 9. Changes to these terms
+## 10. Changes to these terms
 
 When these terms change materially, the version number changes and you are asked to accept the new
 version the next time you sign in.
 
-## 10. Contact
+## 11. Contact
 
 Questions about these terms: {{contact}}.

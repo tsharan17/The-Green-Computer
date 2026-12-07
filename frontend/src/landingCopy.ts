@@ -50,6 +50,19 @@ export const HARDWARE: [string, string][] = [
 export const HARDWARE_HINT =
   "Not in the library? Enter a board's figures yourself, or read them from its datasheet PDF and confirm each value.";
 
+export const BETA_TITLE = "About Public Beta";
+export const BETA_TEXT: string[] = [
+  "Green Computer is currently in its Public Beta phase.",
+  "We're opening the platform to developers, researchers and engineering enthusiasts to explore its capabilities, " +
+    "experiment with its features and help us improve the experience.",
+  "During this phase, some features, predictions and workflows may evolve as we continue testing and refining the platform.",
+  "Your feedback is valuable to us. If you find Green Computer useful, consider supporting its development with a coffee.",
+];
+export const DISCLAIMER =
+  "Results and performance estimates are generated using computational models and available hardware specifications. " +
+  "Actual performance may vary depending on hardware configuration, implementation, operating conditions and workload.";
+export const BETA_FEEDBACK = "Share Feedback";
+
 export const FINAL_TITLE = "See a full analysis";
 export const FINAL_TEXT = "Six worked examples, from a voice command on a microcontroller to a cloud detection service.";
 export const FINAL_TRY = "Try an example";

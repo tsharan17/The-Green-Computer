@@ -5,6 +5,7 @@ import { demoBoard } from "../twin/board3d/model";
 import { hasWebGL, reducedMotion } from "../twin/board3d/StepVisual";
 import "../twin/board3d/board3d.css";
 import * as C from "../landingCopy";
+import { openFeedback } from "../components/Beta";
 
 const Board3DView = lazy(() => import("../twin/board3d/Board3DView"));
 
@@ -87,6 +88,15 @@ export default function LandingPage({ signedIn = false }: { signedIn?: boolean }
           {C.HARDWARE.map(([t, d]) => <li key={t} className="gl-glass gl-card"><h3>{t}</h3><p>{d}</p></li>)}
         </ul>
         <p className="gl-hint">{C.HARDWARE_HINT}</p>
+      </section>
+
+      <section className="gl-section" aria-labelledby="beta-title">
+        <div className="gl-glass gl-honest beta-about">
+          <h2 id="beta-title" style={{ marginTop: 0 }}>{C.BETA_TITLE}</h2>
+          {C.BETA_TEXT.map((t) => <p key={t}>{t}</p>)}
+          <p className="gl-hint">{C.DISCLAIMER}</p>
+          <div className="pub-cta"><button type="button" onClick={openFeedback}>{C.BETA_FEEDBACK}</button></div>
+        </div>
       </section>
 
       <section className="gl-section" aria-labelledby="final-title">

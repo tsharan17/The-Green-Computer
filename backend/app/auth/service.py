@@ -24,12 +24,14 @@ from app.db.models import (
     AuditLogRow,
     BenchmarkJobRow,
     CalibrationRow,
+    ContributionRow,
     CustomModelRow,
     DesignPlanRow,
     EmailVerificationRow,
     ExecutionJobRow,
     ExecutionTraceRow,
     ExportRow,
+    FeedbackRow,
     HardwareDraftRow,
     InvitationRow,
     MeasurementRow,
@@ -404,7 +406,8 @@ def delete_account(
         total.memberships_removed += 1
     for model, col in ((ProjectRow, "created_by"), (ProjectVersionRow, "created_by"),
                        (RunRow, "user_id"), (ArtifactRow, "uploaded_by"),
-                       (AuditLogRow, "user_id"), (UsageEventRow, "user_id")):  # fmt: skip
+                       (AuditLogRow, "user_id"), (UsageEventRow, "user_id"),
+                       (FeedbackRow, "user_id"), (ContributionRow, "user_id")):  # fmt: skip
         db.execute(update(model).where(getattr(model, col) == user.id).values({col: None}))
     for model, col in _USER_REFERENCES:
         db.execute(update(model).where(getattr(model, col) == user.id).values({col: None}))

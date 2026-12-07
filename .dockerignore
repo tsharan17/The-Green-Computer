@@ -14,3 +14,15 @@ bench/models
 bench/variants
 docs
 scripts
+# Never in an image: local env files of any name, local data, logs, backups and dumps.
+.env.*
+!.env.example
+**/.env
+gc_data
+**/*.log
+**/*.dump
+**/*.dump.enc
+**/*.sqlite
+**/*.sqlite3
+green_computer.db
+agent

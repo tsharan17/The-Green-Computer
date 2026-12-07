@@ -34,6 +34,10 @@ export function landingHtml(): string {
 <section class="gl-section" aria-labelledby="s-hw-title"><h2 id="s-hw-title">${esc(C.HARDWARE_TITLE)}</h2>
 <ul class="gl-grid">${cards(C.HARDWARE)}</ul>
 <p class="gl-hint">${esc(C.HARDWARE_HINT)}</p></section>
+<section class="gl-section" aria-labelledby="s-beta-title"><div class="gl-glass gl-honest beta-about">
+<h2 id="s-beta-title" style="margin-top:0">${esc(C.BETA_TITLE)}</h2>
+${C.BETA_TEXT.map((t) => `<p>${esc(t)}</p>`).join("")}
+<p class="gl-hint">${esc(C.DISCLAIMER)}</p></div></section>
 <section class="gl-section" aria-labelledby="s-final-title"><div class="gl-glass gl-final">
 <h2 id="s-final-title">${esc(C.FINAL_TITLE)}</h2>
 <p>${esc(C.FINAL_TEXT)}</p>

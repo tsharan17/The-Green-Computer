@@ -11,7 +11,7 @@ describe("static landing copy", () => {
   it("carries every section of the landing page, word for word", () => {
     const words = [
       C.KICKER, C.HEADLINE, C.HEADLINE_EM, C.LEAD, C.HERO_HINT, C.HOW_TITLE, C.OUTPUTS_TITLE, C.HONEST_TITLE,
-      C.HONEST_TEXT.replace(/\*\*/g, ""), C.HARDWARE_TITLE, C.HARDWARE_HINT, C.FINAL_TITLE, C.FINAL_TEXT,
+      C.HONEST_TEXT.replace(/\*\*/g, ""), C.BETA_TITLE, ...C.BETA_TEXT, C.DISCLAIMER, C.HARDWARE_TITLE, C.HARDWARE_HINT, C.FINAL_TITLE, C.FINAL_TEXT,
       ...[...C.STEPS, ...C.OUTPUTS, ...C.HARDWARE].flat(),
     ];
     for (const w of words) expect(plain).toContain(w);

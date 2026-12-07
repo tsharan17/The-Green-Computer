@@ -40,3 +40,10 @@ services:
       - { key: GC_EMAIL_FROM, value: "The Green Computer <shwethasharan.office@gmail.com>" }
       # Secret 2: a Brevo API key (SMTP & API, API keys).
       - { key: GC_BREVO_API_KEY, sync: false }
+      # Public beta. Operator token for /api/v1/admin/feedback and /admin/contributions (read it in the
+      # dashboard's Environment tab when needed).
+      - { key: GC_ADMIN_TOKEN, generateValue: true }
+      # "Buy me a coffee" through Razorpay: pasted in the dashboard, never committed. Empty = hidden.
+      - { key: RAZORPAY_KEY_ID, sync: false }
+      - { key: RAZORPAY_KEY_SECRET, sync: false }
+      - { key: RAZORPAY_WEBHOOK_SECRET, sync: false }

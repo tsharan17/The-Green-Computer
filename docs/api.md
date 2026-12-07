@@ -173,6 +173,15 @@ Generated from the OpenAPI schema by `scripts/api_docs.py`; the live schema and 
 | `POST` | `/api/v1/projects/{project_id}/plans` | session | Save Plan |
 | `POST` | `/api/v1/reproduce/verify` | session | Recompute the numbers in a reproducibility manifest with this engine and compare them. |
 
+## Public Beta
+
+| Method | Path | Auth | What it does |
+|---|---|---|---|
+| `GET` | `/api/v1/support/coffee` | session | Whether contributions are on, the fixed amount and the public key id. Never a secret. |
+| `POST` | `/api/v1/feedback` | session | Send Feedback |
+| `POST` | `/api/v1/support/coffee/order` | session | Create a Razorpay order for exactly ₹90. Takes no amount: the server sets it. |
+| `POST` | `/api/v1/support/coffee/verify` | session | Check what Checkout returned with Razorpay itself, then record the contribution. |
+
 ## Remote Devices
 
 | Method | Path | Auth | What it does |
