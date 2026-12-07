@@ -83,14 +83,22 @@ export function CoffeeFooter() {
 /** A native modal dialog: focus moves in and back, Escape closes it, the page behind is inert. */
 function Modal({ open, onClose, labelledBy, children }: { open: boolean; onClose: () => void; labelledBy: string; children: ReactNode }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const wantOpen = useRef(open);
   useEffect(() => {
+    wantOpen.current = open;
     const d = ref.current;
     if (!d) return;
     if (open && !d.open) d.showModal();
     if (!open && d.open) d.close();
   }, [open]);
+  // The browser fires "close" a moment after the dialog shuts. Pass it on only when the person closed it
+  // (Escape) while we still wanted it open. A late event from our own close, arriving after the coffee
+  // dialog has already reopened to show the payment result, must not shut it again.
+  const closedByBrowser = () => {
+    if (wantOpen.current && !ref.current?.open) onClose();
+  };
   return (
-    <dialog ref={ref} className="gc-dialog" aria-labelledby={labelledBy} onClose={onClose}
+    <dialog ref={ref} className="gc-dialog" aria-labelledby={labelledBy} onClose={closedByBrowser}
       onClick={(e) => e.target === ref.current && onClose()}>
       {/* Contents exist only while open, so a closed dialog adds no second "Email" field to the page. */}
       {open && (

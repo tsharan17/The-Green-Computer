@@ -22,7 +22,7 @@ window.Razorpay = function (options) {
       if (mode === "success") options.handler({ razorpay_order_id: options.order_id, razorpay_payment_id: "${PAYMENT}", razorpay_signature: "${SIG}" });
       else if (mode === "dismiss") options.modal.ondismiss();
       else failed.forEach(function (fn) { fn({ error: { description: "Card declined by the test bank." } }); });
-    }, 50);
+    }, 0); // as fast as possible: the result must still show even if it beats the dialog's own close event
   };
 };`;
 
@@ -43,6 +43,9 @@ async function mockCoffee(page: Page, verify: { status: number; body: object }) 
 }
 
 test("beta notice, badge and About section are shown; the notice can be hidden", async ({ page }) => {
+  // Contributions switched off, whatever keys the machine running the tests happens to have.
+  await page.route("**/api/v1/support/coffee", (r) =>
+    r.fulfill({ json: { enabled: false, key_id: null, amount_paise: 9000, currency: "INR", test_mode: false } }));
   await page.goto("/");
   const banner = page.getByRole("region", { name: "Public beta", exact: true });
   await expect(banner).toContainText("Green Computer is currently in Public Beta.");
@@ -50,7 +53,7 @@ test("beta notice, badge and About section are shown; the notice can be hidden",
   expect(await page.locator(".beta-badge").first().evaluate((el) => (el as HTMLElement).innerText)).toBe("PUBLIC BETA");
   await expect(page.getByRole("heading", { name: "About Public Beta" })).toBeVisible();
   await expect(page.getByText("Actual performance may vary depending on hardware configuration").first()).toBeVisible();
-  // No Razorpay keys on the e2e server: the coffee button is not offered at all.
+  // Contributions off: the coffee button is not offered at all.
   await expect(page.getByRole("button", { name: /buy me a coffee/i })).toHaveCount(0);
   await banner.getByRole("button", { name: "Hide this notice" }).click();
   await expect(banner).toHaveCount(0);
