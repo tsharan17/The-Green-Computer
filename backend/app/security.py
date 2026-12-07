@@ -354,11 +354,16 @@ async def raw_body(request: Request) -> bytes:
     return await request.body()
 
 
+# Razorpay Checkout (the optional "Buy me a coffee") is the only third party the page may load: its
+# script, its payment frame and the requests that frame's script makes. Nothing else is allowed.
+RAZORPAY = "https://checkout.razorpay.com https://api.razorpay.com https://*.razorpay.com"
 CSP = (
-    "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
-    "img-src 'self' data:; connect-src 'self'; frame-src 'self' about:; base-uri 'self'; "
-    "form-action 'self'; object-src 'none'"
+    f"default-src 'self'; script-src 'self' https://checkout.razorpay.com; style-src 'self' 'unsafe-inline'; "
+    f"img-src 'self' data: https://*.razorpay.com; connect-src 'self' {RAZORPAY}; "
+    f"frame-src 'self' about: {RAZORPAY}; base-uri 'self'; form-action 'self' {RAZORPAY}; object-src 'none'; "
+    "frame-ancestors 'none'"
 )
+PERMISSIONS_POLICY = "camera=(), microphone=(), geolocation=(), usb=(), serial=(), bluetooth=(), payment=(self \"https://api.razorpay.com\")"
 
 
 class OriginCheck(BaseHTTPMiddleware):
@@ -395,8 +400,14 @@ class SecurityHeaders(BaseHTTPMiddleware):
         resp.headers.setdefault("X-Content-Type-Options", "nosniff")
         resp.headers.setdefault("Referrer-Policy", "no-referrer")
         resp.headers.setdefault("X-Frame-Options", "DENY")
+        resp.headers.setdefault("Permissions-Policy", PERMISSIONS_POLICY)
+        resp.headers.setdefault("Cross-Origin-Opener-Policy", "same-origin-allow-popups")
         if not request.url.path.startswith(("/docs", "/redoc", "/openapi")):
             resp.headers.setdefault("Content-Security-Policy", CSP)
+        if resp.headers.get("content-type", "").startswith("text/html"):
+            # The page shell names the current release's hashed files: revalidate it on every visit so a
+            # new release reaches returning visitors at once. Hashed /assets/ files keep their caching.
+            resp.headers.setdefault("Cache-Control", "no-cache")
         scheme = request.url.scheme
         if _truthy(os.environ.get("GC_TRUST_PROXY")):  # TLS ends at the host's proxy (Render)
             scheme = request.headers.get("x-forwarded-proto", scheme).split(",")[0].strip()

@@ -20,6 +20,8 @@ The Green Computer is operated by **T Sharan**, who decides how your data is use
 | Uploaded files (models, datasheets, logs) | Validation and analysis | File storage, inside your workspace |
 | Terms acceptance (document, version, time, account id) | A record of what you agreed to | Database |
 | Audit log (security-relevant actions, with IP address) and usage counts | Security, abuse prevention and your usage page | Database |
+| Feedback you send: type, message, optional rating, optional name and email, the page you were on, and your account id if you were signed in | Reading and answering feedback and improving the service | Database |
+| Optional contributions ("buy me a coffee"): Razorpay payment and order ids, amount, currency, status, time, and your account id if you were signed in | Recording that a contribution was paid, or refunded | Database |
 
 We do not sell your data, show advertising, or use your content to train models.
 
@@ -29,23 +31,29 @@ We do not sell your data, show advertising, or use your content to train models.
 |---|---|---|
 | Render | Runs the application | Everything the application handles while serving your requests |
 | Neon | Hosts the database, including your uploaded files and exports | The database contents listed above |
+| Razorpay (only if you choose to contribute) | Takes the optional ₹90 contribution | What you enter in Razorpay's own payment window (such as card, UPI or bank details, phone and email). That window is Razorpay's; those details do not reach our server |
 | Brevo | Sends confirmation and password-reset email from {{contact}} | Your email address and the message |
 | Sentry (only if turned on) | Reports server errors | Error type, route and request id; no request bodies, passwords or tokens |
 
 These providers may process data outside your country. Uploaded documents are treated as data:
-instructions written inside a file are never followed, and no AI service is sent your content.
+instructions written inside a file are never followed. The service does not use any third-party AI
+or language-model service: your content, feedback and results are not sent to one. Razorpay
+processes payment details under its own privacy policy.
 
 ## 4. Cookies and browser storage
 
 One cookie keeps you signed in; it is necessary for the service and is not used for tracking. The
-browser also remembers your chosen workspace and display mode locally. There are no analytics or
-advertising cookies.
+browser also remembers your chosen workspace, display mode and whether you closed the beta notice,
+locally. There are no analytics or advertising cookies. If you open the contribution window,
+Razorpay's own page runs in it and may set its own cookies.
 
 ## 5. How long data is kept
 
 Your data is kept until you delete it or your workspace's retention rules remove it. An email address invited to a team workspace is kept until the invitation is answered or cancelled, or the workspace is deleted, and is sent one invitation email. The database
 provider's restore history and encrypted backups may keep deleted data for up to 14 days. Security logs are kept while your account
-exists.
+exists. Feedback is kept until it is no longer needed to improve the service, or until you ask us to
+delete it. Contribution records are kept as long as the law requires for payment and tax records.
+Deleting your account unlinks your feedback and contributions from it.
 
 ## 6. Your rights
 

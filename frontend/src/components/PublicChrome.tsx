@@ -2,6 +2,7 @@ import { type ReactNode, useEffect, useState } from "react";
 import { auth } from "../api";
 import { LegalLinks } from "../pages/LegalPage";
 import type { AuthConfig } from "../types";
+import { BetaBadge, BetaBanner, CoffeeFooter, CoffeeNavItem } from "./Beta";
 import InstallButton from "./Install";
 import Logo from "./Logo";
 
@@ -19,10 +20,6 @@ export function useSiteInfo(): AuthConfig | null {
     };
   }, []);
   return cfg;
-}
-
-export function feedbackHref(cfg: AuthConfig | null): string | null {
-  return cfg?.contact_email ? `mailto:${cfg.contact_email}?subject=${encodeURIComponent("The Green Computer feedback")}` : null;
 }
 
 /** Jumps to the main content. With hash routing a plain `href="#id"` would change the route, so focus
@@ -44,15 +41,18 @@ export default function PublicChrome({ children, signedIn = false, className = "
   return (
     <div className={`pub ${className}`}>
       <SkipLink target="pub-main" />
+      <BetaBanner />
       <header className="pub-head">
         <a className="pub-brand" href="#/">
           <Logo size={28} />
           <strong>The Green Computer</strong>
+          <BetaBadge />
         </a>
         <nav className="pub-nav" aria-label="Site">
           <a href="#/try">Try an example</a>
           <a href="#/how">How we estimate</a>
           <a href="#/llm">Language models</a>
+          <CoffeeNavItem />
           <InstallButton />
           {signedIn ? (
             <a className="btn-link primary" href="#/">Open your workspace</a>
@@ -66,6 +66,7 @@ export default function PublicChrome({ children, signedIn = false, className = "
       </header>
       <main id="pub-main" className="pub-main" tabIndex={-1}>{children}</main>
       <footer className="pub-foot">
+        <CoffeeFooter />
         <p>
           The Green Computer is operated by {cfg?.operator ?? "T Sharan"}.
           {cfg?.contact_email && <> Contact: <a href={`mailto:${cfg.contact_email}`}>{cfg.contact_email}</a>.</>}

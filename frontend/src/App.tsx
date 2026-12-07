@@ -28,6 +28,7 @@ import { SkipLink } from "./components/PublicChrome";
 import HowPage from "./pages/HowPage";
 import LlmPage from "./pages/LlmPage";
 import LandingPage from "./pages/LandingPage";
+import { BetaBadge, BetaBanner, CoffeeFooter, CoffeeNavItem } from "./components/Beta";
 import InstallButton from "./components/Install";
 import LegalPage, { LegalLinks } from "./pages/LegalPage";
 import TryPage from "./pages/TryPage";
@@ -228,7 +229,7 @@ function Shell({
         <a className="brand" href="#/" aria-label="The Green Computer, workspace">
           <Logo />
           <span>
-            <strong>The Green Computer</strong>
+            <strong>The Green Computer <BetaBadge /></strong>
             <small>AI and hardware co-design</small>
           </span>
         </a>
@@ -243,6 +244,7 @@ function Shell({
         <StatusBar />
         <InstallButton className="side-install" />
         <LegalLinks />
+        <CoffeeFooter />
       </aside>
 
       <div className="content">
@@ -259,6 +261,7 @@ function Shell({
           </label>
           <GlobalSearch />
           <ModeSwitch />
+          <CoffeeNavItem />
           <div className="account-menu">
             <button aria-haspopup="menu" aria-expanded={menuOpen} onClick={() => setMenuOpen((o) => !o)}>
               {me.user.display_name || me.user.email}
@@ -273,6 +276,7 @@ function Shell({
         </header>
 
         <main id="main" tabIndex={-1}>
+          <BetaBanner />
           {me.user.verification_required && !me.user.email_verified && (
             <p className="verify-banner" role="status">
               <span aria-hidden>!</span> Confirm your email to make changes: open the link we sent to {me.user.email}, or <a href="#/account">send a new one</a>.

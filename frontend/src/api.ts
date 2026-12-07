@@ -535,3 +535,37 @@ export const workspaceData = {
   apply: (dryRun: boolean) =>
     req<{ dry_run: boolean; removed: Record<string, number> }>(`/workspaces/current/retention/apply?dry_run=${dryRun}`, { method: "POST" }),
 };
+
+export type FeedbackKind = "bug" | "feature" | "performance" | "ui" | "general";
+export interface FeedbackIn {
+  kind: FeedbackKind;
+  message: string;
+  rating: number | null;
+  name: string;
+  email: string;
+  page: string;
+  website: string;
+}
+export interface CoffeeConfig {
+  enabled: boolean;
+  key_id: string | null;
+  amount_paise: number;
+  currency: string;
+  test_mode: boolean;
+}
+export interface CoffeeOrder {
+  order_id: string;
+  amount_paise: number;
+  currency: string;
+  key_id: string;
+  test_mode: boolean;
+}
+
+/** Public beta: feedback and the optional ₹90 contribution. The server sets the amount. */
+export const supportApi = {
+  feedback: (body: FeedbackIn) => req<{ id: string; message: string }>("/feedback", post(body)),
+  coffee: () => req<CoffeeConfig>("/support/coffee"),
+  coffeeOrder: () => req<CoffeeOrder>("/support/coffee/order", post()),
+  coffeeVerify: (body: { razorpay_order_id: string; razorpay_payment_id: string; razorpay_signature: string }) =>
+    req<{ ok: boolean; payment_id: string; status: string; message: string }>("/support/coffee/verify", post(body)),
+};

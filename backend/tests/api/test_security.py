@@ -22,6 +22,10 @@ PUBLIC = {
     ("GET", "/api/v1/try/examples"), ("GET", "/api/v1/try/examples/{case_id}"),
     ("GET", "/api/v1/accuracy"), ("GET", "/api/v1/operators"), ("GET", "/api/v1/estimate/llm/devices"),
     ("POST", "/api/v1/estimate/llm"),
+    # Public beta: anyone may send feedback or buy a coffee (rate limited; payments verified with
+    # Razorpay). The webhook is proven by its HMAC and the admin views by GC_ADMIN_TOKEN, not a session.
+    ("POST", "/api/v1/feedback"), ("GET", "/api/v1/support/coffee"), ("POST", "/api/v1/support/coffee/order"),
+    ("POST", "/api/v1/support/coffee/verify"),
 }  # fmt: skip
 
 

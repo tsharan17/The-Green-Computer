@@ -25,6 +25,7 @@ from app.api.v1.physics import router as physics_router
 from app.api.v1.plans import router as plans_router
 from app.api.v1.remote import router as remote_router
 from app.api.v1.routes import router
+from app.api.v1.support import router as support_router
 from app.api.v1.system_graph import router as system_graph_router
 from app.api.v1.try_example import router as try_router
 from app.api.v1.twin import router as twin_router
@@ -80,10 +81,18 @@ def create_app(db_url: str | None = None, data_dir: str | None = None) -> FastAP
         yield
         sweeper.cancel()
 
+    # Interactive API docs and the OpenAPI schema list every route. Off in production unless the
+    # operator publishes them on purpose (GC_PUBLIC_API_DOCS=1); docs/api.md carries the same reference.
+    from app.config import _flag
+
+    docs_on = _flag("GC_PUBLIC_API_DOCS", not settings.is_production)
     app = FastAPI(
         title="The Green Computer API",
         version=__version__,
         lifespan=lifespan,
+        docs_url="/docs" if docs_on else None,
+        redoc_url="/redoc" if docs_on else None,
+        openapi_url="/openapi.json" if docs_on else None,
         description=(
             "Versioned under /api/v1 (additive changes only within a major version). Sign in with "
             "POST /api/v1/auth/signin (browser cookie + X-GC-CSRF: 1 header) or use a bearer API "
@@ -120,7 +129,7 @@ def create_app(db_url: str | None = None, data_dir: str | None = None) -> FastAP
     for r in (auth_router, workspace_router, router, measurement_router,
               export_router, hardware_router, files_router, intake_router, twin_router, plans_router,
               executions_router, guide_router, system_graph_router, physics_router, remote_router, ops_router,
-              workflow_router, try_router, estimate_router):  # fmt: skip
+              workflow_router, try_router, estimate_router, support_router):  # fmt: skip
         app.include_router(r, prefix=settings.api_prefix)
 
     if STATIC_DIR.is_dir():

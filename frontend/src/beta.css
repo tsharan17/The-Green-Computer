@@ -1,0 +1,66 @@
+/* Public beta: badge, banner, feedback and coffee dialogs. Brand colours only, no motion. */
+
+.beta-badge {
+  display: inline-block; font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--accent-strong); background: var(--accent-soft); border: 1px solid var(--accent);
+  border-radius: 999px; padding: 2px 8px; line-height: 1.4; white-space: nowrap; vertical-align: middle;
+}
+
+.beta-banner {
+  display: flex; align-items: center; gap: 8px 14px; flex-wrap: wrap;
+  background: var(--accent-soft); border-bottom: 1px solid var(--line); color: var(--ink);
+  font-size: 13px; padding: 6px 16px; box-sizing: border-box; width: 100%;
+}
+.beta-banner p { margin: 0; flex: 1 1 320px; }
+.beta-banner .beta-banner-cta { font-size: 13px; padding: 3px 10px; border-color: var(--accent); }
+.beta-banner .beta-banner-close {
+  border: none; background: none; font-size: 18px; line-height: 1; padding: 2px 6px; color: var(--muted);
+}
+.shell .beta-banner { border: 1px solid var(--line); border-left: 4px solid var(--accent); margin: 0 0 12px; }
+
+button.coffee-nav { font-size: 13px; padding: 4px 10px; border-color: var(--line-strong); white-space: nowrap; }
+.pub-nav button.coffee-nav { background: transparent; }
+
+.coffee-foot { display: flex; align-items: center; gap: 8px 16px; flex-wrap: wrap; margin: 0 0 12px; }
+.coffee-foot p { margin: 0; flex: 1 1 280px; }
+.coffee-foot strong { margin-right: 6px; color: var(--ink); }
+.sidebar .coffee-foot { margin-top: 12px; font-size: 12px; }
+.sidebar .coffee-foot button { font-size: 12px; padding: 4px 10px; }
+
+.gc-dialog {
+  border: 1px solid var(--line-strong); border-radius: 6px; padding: 0; background: var(--panel); color: var(--ink);
+  width: min(520px, calc(100vw - 24px)); max-height: calc(100dvh - 24px);
+}
+.gc-dialog::backdrop { background: rgba(10, 20, 8, 0.45); }
+.gc-dialog-body { position: relative; padding: 20px 22px 18px; }
+.gc-dialog h2 { margin: 0 0 10px; font-size: 20px; padding-right: 28px; }
+.gc-dialog p { margin: 0 0 10px; }
+.gc-dialog .gc-dialog-x {
+  position: absolute; top: 10px; right: 10px; border: none; background: none; font-size: 22px; line-height: 1;
+  padding: 2px 8px; color: var(--muted);
+}
+.gc-dialog-actions { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+.gc-field { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--muted); margin: 0 0 10px; }
+.gc-field input, .gc-field select, .gc-field textarea { width: 100%; box-sizing: border-box; font: inherit; font-size: 14px; color: var(--ink); }
+.gc-field textarea { resize: vertical; min-height: 110px; margin: 0; }
+.gc-two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+@media (max-width: 520px) { .gc-two { grid-template-columns: 1fr; } }
+.gc-rating { border: none; padding: 0; margin: 0 0 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; font-size: 14px; }
+.gc-rating legend { font-size: 13px; color: var(--muted); padding: 0; margin-bottom: 4px; }
+.gc-rating label { display: inline-flex; align-items: center; gap: 4px; }
+.gc-hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+.gc-dialog .muted { color: var(--muted); }
+.gc-dialog .small { font-size: 13px; }
+.gc-dialog .ok-note { border-left: 4px solid var(--ok); background: var(--ok-bg); padding: 8px 12px; }
+.gc-dialog .err-note { border-left: 4px solid var(--bad); background: var(--bad-bg); color: var(--ink); padding: 8px 12px; }
+.coffee-amount { font-size: 18px; }
+.coffee-amount strong { font-size: 26px; color: var(--accent-strong); margin-right: 4px; }
+
+.beta-about { border-left: 4px solid var(--accent); }
+.beta-about .gl-hint { margin-bottom: 0; }
+
+@media (max-width: 640px) {
+  .beta-banner { padding: 6px 10px; }
+  .pub-nav { gap: 6px 12px; }
+}
+.legal-links button.link { font-size: 13px; color: var(--muted); text-decoration: underline; padding: 0; }
