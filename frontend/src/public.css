@@ -71,3 +71,25 @@
   .outcome { white-space: normal; max-width: 100%; }
   .scrub > span { flex: none; }
 }
+
+/* Estimated global impact */
+.impact h2 { display: flex; align-items: baseline; gap: 10px; }
+.impact-step { flex: none; display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--accent-soft); color: var(--accent-strong); font-size: 14px; font-weight: 700; }
+.impact-fig { margin: 12px 0 20px; }
+.impact-fig figcaption { margin-bottom: 6px; }
+.impact-bars { width: 100%; height: auto; display: block; }
+.impact-bar { fill: var(--line-strong); }
+.impact-bar.strong { fill: var(--accent); }
+.impact-bar-label { font-size: 13px; fill: var(--ink); }
+.impact-bar-value { font-size: 13px; fill: var(--muted); }
+.impact-facts { margin: 14px 0; }
+.impact-adopt { border: none; padding: 0; margin: 8px 0 12px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.impact-adopt legend { font-size: 14px; color: var(--muted); margin-bottom: 6px; padding: 0; }
+.impact-adopt label { cursor: pointer; }
+.impact-adopt label:focus-within { outline: 2px solid var(--accent-strong); outline-offset: 2px; }
+.impact-headline { margin: 4px 0 14px; }
+.impact-headline .pub-card p { color: var(--muted); }
+.impact .impact-num { font-size: 26px; font-weight: 700; color: var(--ink); margin: 0 0 2px; }
+.impact .tbl .block { display: block; font-weight: 400; }
+.impact .tbl .num { text-align: right; }
+.impact-sources li { margin-bottom: 4px; }

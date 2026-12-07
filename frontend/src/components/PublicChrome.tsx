@@ -51,6 +51,7 @@ export default function PublicChrome({ children, signedIn = false, className = "
         <nav className="pub-nav" aria-label="Site">
           <a href="#/try">Try an example</a>
           <a href="#/how">How we estimate</a>
+          <a href="#/impact">Global impact</a>
           <a href="#/llm">Language models</a>
           <CoffeeNavItem />
           <InstallButton />

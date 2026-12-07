@@ -51,6 +51,9 @@ for (const scheme of ["light", "dark"] as const) {
     await page.goto("/#/how");
     await expect(page.getByRole("heading", { name: "How we estimate", level: 1 })).toBeVisible();
     await check("how");
+    await page.goto("/#/impact");
+    await expect(page.getByRole("heading", { name: "Estimated impact of the Green Computer on the globe" })).toBeVisible();
+    await check("impact");
     await page.goto("/#/signin");
     await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
     await check("sign-in");

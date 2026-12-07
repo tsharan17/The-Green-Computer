@@ -14,7 +14,6 @@ import StatusBar from "./components/StatusBar";
 import { ModeProvider, useMode } from "./lib/mode";
 import AccountPage from "./pages/AccountPage";
 import AuthPage from "./pages/AuthPage";
-import CapabilitiesPage from "./pages/CapabilitiesPage";
 import ConstraintsPage from "./pages/ConstraintsPage";
 import InputPage from "./pages/InputPage";
 import ResultsPage from "./pages/ResultsPage";
@@ -25,6 +24,7 @@ import VerifyPage from "./pages/VerifyPage";
 import WorkspacePage from "./pages/WorkspacePage";
 import { SkipLink } from "./components/PublicChrome";
 import HowPage from "./pages/HowPage";
+import ImpactPage from "./pages/ImpactPage";
 import LlmPage from "./pages/LlmPage";
 import LandingPage from "./pages/LandingPage";
 import { BetaBadge, BetaBanner, CoffeeFooter, CoffeeNavItem } from "./components/Beta";
@@ -91,6 +91,7 @@ export default function App() {
   // Public pages: open to anyone, with or without an account.
   if (page === "try") return <TryPage caseId={route.parts[1] ?? null} signedIn={!!me} />;
   if (page === "how") return <HowPage signedIn={!!me} />;
+  if (page === "impact" || page === "capabilities") return <ImpactPage signedIn={!!me} />;
   if (page === "llm") return <LlmPage signedIn={!!me} />;
   if (me === undefined) {
     return (
@@ -239,7 +240,7 @@ function Shell({
           </a>
           {projectId !== null && FLOW_STAGES.map((_, i) => stageGroup(i + 1))}
         </nav>
-        <a className={`cap-link ${p0 === "capabilities" ? "on" : ""}`} href="#/capabilities">What this service can do</a>
+        <a className="cap-link" href="#/impact">Estimated global impact</a>
         <StatusBar />
         <InstallButton className="side-install" />
         <LegalLinks />
@@ -286,8 +287,6 @@ function Shell({
           <ErrorBoundary>
             {p0 === "account" ? (
               <AccountPage me={me} onChanged={reloadMe} onDeleted={signedOut} />
-            ) : p0 === "capabilities" ? (
-              <CapabilitiesPage />
             ) : p0 === "start" ? (
               <StartGuide models={models} devices={devices} onModelAdded={(m) => setModels((prev) => [...prev.filter((x) => x.id !== m.id), m])} />
             ) : projectId !== null ? (

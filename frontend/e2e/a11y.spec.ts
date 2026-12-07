@@ -54,8 +54,11 @@ for (const scheme of ["light", "dark"] as const) {
     await page.getByRole("radio", { name: "Simple" }).click();
     await page.goto("/#/account");
     await scan("account");
-    await page.goto("/#/capabilities");
-    await page.waitForLoadState("networkidle");
-    await scan("capabilities");
+    await page.goto("/#/impact");
+    await expect(page.getByRole("heading", { name: "Estimated impact of the Green Computer on the globe" })).toBeVisible();
+    await expect(page.locator(".impact-num").first()).toHaveText("7.36 TWh"); // central case at the default 10%
+    await page.getByText("25%", { exact: true }).click();
+    await expect(page.locator(".impact-num").first()).toHaveText("18.4 TWh");
+    await scan("impact");
   });
 }
