@@ -188,8 +188,9 @@ def verify_checkout(db: Session, order_id: str, payment_id: str, signature: str,
     return _record(db, {**payment, "id": payment_id, "order_id": order_id}, str(status), "checkout", k.live, user_id)
 
 
+# Subscribe to payment.captured, order.paid and refund.processed in the Razorpay dashboard.
 HANDLED = {"payment.captured": "captured", "order.paid": "captured", "payment.authorized": "authorized",
-           "refund.processed": "refunded", "payment.refunded": "refunded"}  # fmt: skip
+           "refund.processed": "refunded"}  # fmt: skip
 
 
 def handle_webhook(db: Session, body: bytes, signature: str, event_id: str) -> str:
@@ -220,6 +221,9 @@ def handle_webhook(db: Session, body: bytes, signature: str, event_id: str) -> s
     payload = doc.get("payload") or {}
     payment = ((payload.get("payment") or {}).get("entity")) or {}
     order = ((payload.get("order") or {}).get("entity")) or None
+    refund = ((payload.get("refund") or {}).get("entity")) or {}
+    if status == "refunded" and not payment.get("id") and refund.get("payment_id"):
+        payment = {"id": refund["payment_id"]}  # a refund event may carry only the refund entity
     if not PAYMENT_ID.match(str(payment.get("id", ""))):
         return "ignored"
     if status == "refunded":

@@ -1,7 +1,7 @@
 /* The Green Computer service worker: caches the app shell only, so the installed app opens fast and
  * says plainly when the server cannot be reached. It never caches /api/: every number comes from the
  * server, fresh, and no account data is stored on the device. */
-const SHELL = "gc-shell-v1";
+const SHELL = "gc-shell-v2"; // bump to drop every copy an older worker kept
 const CORE = ["/", "/manifest.webmanifest", "/favicon.svg", "/icon-192.png"];
 
 self.addEventListener("install", (e) => {
@@ -21,9 +21,10 @@ self.addEventListener("fetch", (e) => {
   const url = new URL(req.url);
   if (req.method !== "GET" || url.origin !== self.location.origin || url.pathname.startsWith("/api/")) return;
   if (req.mode === "navigate") {
-    // Network first, so a new release shows at once; the cached shell only when offline.
+    // Network first, so a new release shows at once; the cached shell only when offline. "no-cache"
+    // makes the browser ask the server even if its own HTTP cache still holds an older page.
     e.respondWith(
-      fetch(req)
+      fetch(new Request(req, { cache: "no-cache" }))
         .then((res) => {
           if (res.ok) {
             const copy = res.clone();
