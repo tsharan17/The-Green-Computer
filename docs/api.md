@@ -134,7 +134,7 @@ Generated from the OpenAPI schema by `scripts/api_docs.py`; the live schema and 
 
 | Method | Path | Auth | What it does |
 |---|---|---|---|
-| `GET` | `/api/v1/capabilities` | session | Capability Report |
+| `GET` | `/api/v1/capabilities` | session; admin token when hosted | Capability Report |
 | `GET` | `/api/v1/intake/formats` | session | Formats |
 | `GET` | `/api/v1/intake/templates/device-profile.yaml` | session | Profile Template |
 | `POST` | `/api/v1/intake/upload` | session | Upload |

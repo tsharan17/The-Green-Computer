@@ -18,12 +18,14 @@ PUBLIC = {"/api/v1/health", "/api/v1/ready", "/api/v1/auth/config", "/api/v1/aut
           "/api/v1/auth/signin/mfa", "/api/v1/auth/email/verify", "/api/v1/auth/password/forgot",
           "/api/v1/auth/password/reset", "/api/v1/auth/legal", "/api/v1/auth/legal/{doc}",
           "/api/v1/try/examples", "/api/v1/try/examples/{case_id}"}
+# Signed-in users on a self-hosted install; only the operator's admin token on the hosted service.
+OPERATOR_WHEN_HOSTED = {"/api/v1/capabilities"}
 groups: dict[str, list[str]] = defaultdict(list)
 for path, ops in spec["paths"].items():
     for method, op in ops.items():
         tag = (op.get("tags") or ["core"])[0]
         summary = (op.get("description") or op.get("summary") or "").strip().splitlines()[0]
-        auth = "public" if path in PUBLIC else "session"
+        auth = "public" if path in PUBLIC else "session; admin token when hosted" if path in OPERATOR_WHEN_HOSTED else "session"
         groups[tag].append(f"| `{method.upper()}` | `{path}` | {auth} | {summary.replace('|', '/')} |")
 lines = [
     "# API reference (v1)", "",

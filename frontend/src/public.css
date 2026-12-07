@@ -72,7 +72,8 @@
   .scrub > span { flex: none; }
 }
 
-/* Estimated global impact */
+/* Estimated global impact: uses the page's full width, like the landing page. */
+.pub-prose.impact, .impact .pub-lead { max-width: none; }
 .impact h2 { display: flex; align-items: baseline; gap: 10px; }
 .impact-step { flex: none; display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--accent-soft); color: var(--accent-strong); font-size: 14px; font-weight: 700; }
 .impact-fig { margin: 12px 0 20px; }

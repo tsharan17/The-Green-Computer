@@ -224,7 +224,8 @@ test("example projects, project health and global search", async ({ page }) => {
   await expect(option).toBeVisible();
   await search.press("Enter");
   await expect(page).toHaveURL(/#\/p\/\d+\/summary/);
-  await expect(page.getByRole("heading", { name: /Voice command on a microcontroller/ })).toBeVisible();
+  // The project's name can be in more than one heading on the page while it settles; any one will do.
+  await expect(page.getByRole("heading", { name: /Voice command on a microcontroller/ }).first()).toBeVisible();
 });
 
 test("design files build a versioned hardware graph with sources", async ({ page }) => {
