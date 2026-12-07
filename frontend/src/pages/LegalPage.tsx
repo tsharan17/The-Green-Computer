@@ -54,7 +54,6 @@ export function Markdown({ text }: { text: string }) {
 export function LegalLinks() {
   return (
     <nav className="legal-links" aria-label="Legal">
-      <a href="#/how">How we estimate</a>
       <button type="button" className="link legal-feedback" onClick={openFeedback}>Send feedback</button>
       <a href="#/legal/terms">Terms</a>
       <a href="#/legal/privacy">Privacy</a>

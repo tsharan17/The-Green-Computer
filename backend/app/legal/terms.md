@@ -50,7 +50,7 @@ confidentiality or licence obligation you owe someone else.
 Every number says how it was obtained: **measured** (a real run or an imported log), **calibrated**
 (a prediction corrected with your measurements), **predicted** (a physics estimate with a range),
 or **assumed**. A prediction is not a measurement, and an analysis of a plan is still a prediction
-until you measure it. The page "How we estimate" explains the method and its limits.
+until you measure it.
 
 Nothing in the service electrically, thermally, timing- or functionally simulates your design unless
 a real tool you ran produced that data. Circuit, board and chip suggestions are directional

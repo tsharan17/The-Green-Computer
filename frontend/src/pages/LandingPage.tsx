@@ -78,7 +78,6 @@ export default function LandingPage({ signedIn = false }: { signedIn?: boolean }
         <div className="gl-glass gl-honest">
           <h2 id="honest-title" style={{ marginTop: 0 }}>{C.HONEST_TITLE}</h2>
           <p>{C.runs(C.HONEST_TEXT).map(([t, b], k) => (b ? <strong key={k}>{t}</strong> : t))}</p>
-          <p><a href="#/how">{C.HONEST_LINK}</a></p>
         </div>
       </section>
 

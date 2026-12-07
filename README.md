@@ -12,8 +12,8 @@ GPUs and your own devices (through the device agent) are optional ways to measur
 ## Use it online
 
 The hosted service is free in early access. Its home page shows what it does. Under **Try an example**
-there are six worked analyses that need no account, and **How we estimate** explains the method and
-what it leaves out. A free account lets you analyse your own models and hardware. On the hosted
+there are six worked analyses that need no account, and **Global impact** tells the story of what
+planning AI for energy could save. A free account lets you analyse your own models and hardware. On the hosted
 service, models are analysed and never executed: timed runs happen on a device you pair yourself.
 It is operated by T Sharan; the Terms and Privacy Policy are linked from every page.
 

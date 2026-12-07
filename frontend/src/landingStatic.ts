@@ -14,7 +14,7 @@ const cards = (items: [string, string][]) =>
 export function landingHtml(): string {
   return `<div class="gc-static pub pub-glass">
 <header class="pub-head"><a class="pub-brand" href="/"><strong>${esc(C.SITE_NAME)}</strong></a>
-<nav class="pub-nav" aria-label="Site"><a href="#/try">Try an example</a> <a href="#/how">How we estimate</a> <a href="#/llm">Language models</a> <a href="#/signin">Sign in</a> <a class="btn-link primary" href="#/signup">${esc(C.CTA_SIGNUP)}</a></nav></header>
+<nav class="pub-nav" aria-label="Site"><a href="#/try">Try an example</a> <a href="#/impact">Global impact</a> <a href="#/llm">Language models</a> <a href="#/signin">Sign in</a> <a class="btn-link primary" href="#/signup">${esc(C.CTA_SIGNUP)}</a></nav></header>
 <main class="pub-main">
 <section class="gl-hero" aria-labelledby="s-hero-title"><div>
 <p class="gl-kicker">${esc(C.KICKER)}</p>
@@ -29,8 +29,7 @@ export function landingHtml(): string {
 <ul class="gl-grid">${cards(C.OUTPUTS)}</ul></section>
 <section class="gl-section" aria-labelledby="s-honest-title"><div class="gl-glass gl-honest">
 <h2 id="s-honest-title" style="margin-top:0">${esc(C.HONEST_TITLE)}</h2>
-<p>${rich(C.HONEST_TEXT)}</p>
-<p><a href="#/how">${esc(C.HONEST_LINK)}</a></p></div></section>
+<p>${rich(C.HONEST_TEXT)}</p></div></section>
 <section class="gl-section" aria-labelledby="s-hw-title"><h2 id="s-hw-title">${esc(C.HARDWARE_TITLE)}</h2>
 <ul class="gl-grid">${cards(C.HARDWARE)}</ul>
 <p class="gl-hint">${esc(C.HARDWARE_HINT)}</p></section>
@@ -43,6 +42,6 @@ ${C.BETA_TEXT.map((t) => `<p>${esc(t)}</p>`).join("")}
 <p>${esc(C.FINAL_TEXT)}</p>
 <div class="pub-cta"><a class="btn-link primary" href="#/try">${esc(C.FINAL_TRY)}</a> <a class="btn-link" href="#/signup">${esc(C.CTA_SIGNUP)}</a></div></div></section>
 </main>
-<footer class="pub-foot"><nav class="legal-links" aria-label="Legal"><a href="#/how">How we estimate</a> <a href="#/legal/terms">Terms</a> <a href="#/legal/privacy">Privacy</a> <a href="#/legal/acceptable-use">Acceptable use</a> <a href="#/legal/data">Your data</a></nav></footer>
+<footer class="pub-foot"><nav class="legal-links" aria-label="Legal"><a href="#/legal/terms">Terms</a> <a href="#/legal/privacy">Privacy</a> <a href="#/legal/acceptable-use">Acceptable use</a> <a href="#/legal/data">Your data</a></nav></footer>
 </div>`;
 }

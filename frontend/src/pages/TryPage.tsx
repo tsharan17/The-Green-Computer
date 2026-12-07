@@ -112,7 +112,7 @@ function Analysis({ a }: { a: TryAnalysis }) {
       <section className="panel" aria-labelledby="try-metrics">
         <h3 id="try-metrics">Every figure for today's setup, with its range</h3>
         <div className="table-wrap"><MetricTable r={r.baseline} /></div>
-        <p className="hint">{a.note} <a href="#/how">How we estimate</a>.</p>
+        <p className="hint">{a.note}</p>
       </section>
     </article>
   );

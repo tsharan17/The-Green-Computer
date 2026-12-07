@@ -23,7 +23,6 @@ import StepVisual from "./twin/board3d/StepVisual";
 import VerifyPage from "./pages/VerifyPage";
 import WorkspacePage from "./pages/WorkspacePage";
 import { SkipLink } from "./components/PublicChrome";
-import HowPage from "./pages/HowPage";
 import ImpactPage from "./pages/ImpactPage";
 import LlmPage from "./pages/LlmPage";
 import LandingPage from "./pages/LandingPage";
@@ -90,7 +89,11 @@ export default function App() {
   if (page === "legal") return <LegalPage doc={route.parts[1] ?? "terms"} />;
   // Public pages: open to anyone, with or without an account.
   if (page === "try") return <TryPage caseId={route.parts[1] ?? null} signedIn={!!me} />;
-  if (page === "how") return <HowPage signedIn={!!me} />;
+  // "How we estimate" was retired; an old link lands on the home page.
+  if (page === "how") {
+    window.location.replace("#/");
+    return null;
+  }
   if (page === "impact" || page === "capabilities") return <ImpactPage signedIn={!!me} />;
   if (page === "llm") return <LlmPage signedIn={!!me} />;
   if (me === undefined) {
