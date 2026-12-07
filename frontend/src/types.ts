@@ -215,6 +215,10 @@ export interface Measurement {
   model_id: string;
   precision: "fp32" | "fp16" | "int8";
   batch: number;
+  /** The settings the run used, when recorded; null means not recorded. */
+  power_mode_id?: string | null;
+  cooling_id?: string | null;
+  resolution_scale?: number | null;
   source: string;
   hardware_label: string;
   latency_ms_mean: number | null;

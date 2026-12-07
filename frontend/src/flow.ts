@@ -46,10 +46,8 @@ export const STEPS: Step[] = [
     todo: "Combine the changes you want, compare them with today, and save the plan." },
   { id: "saved", stage: 5, title: "Saved plans", area: "recommendations", tab: "saved",
     todo: "Review the plans you saved; each version is kept unchanged." },
-  { id: "run", stage: 5, title: "Run on real hardware", area: "verify", tab: "run", optional: true,
-    todo: "Optional: run the model on a connected server to measure it for real." },
-  { id: "measured", stage: 5, title: "Predicted vs measured", area: "verify", tab: "verify", optional: true,
-    todo: "Optional: compare the predictions with real measurements." },
+  { id: "measured", stage: 5, title: "Predicted vs measured", area: "verify", tab: "verify",
+    todo: "See the predicted range of today's setup and of every saved plan, next to any real measurements." },
   { id: "export", stage: 6, title: "Export", area: "verify", tab: "export",
     todo: "Download a report or a plan to hand over." },
 ]; // fmt: skip
@@ -67,7 +65,7 @@ export const SIDE_VIEWS: SideView[] = [
 ]; // fmt: skip
 
 /** Default tab of an area when the link names none. */
-const DEFAULT_TAB: Partial<Record<AreaId, string>> = { recommendations: "engine", verify: "run" };
+const DEFAULT_TAB: Partial<Record<AreaId, string>> = { recommendations: "engine", verify: "verify" };
 
 export function hrefOf(projectId: number, x: { area: AreaId; tab?: string }): string {
   return `#/p/${projectId}/${x.area}${x.tab ? `?tab=${x.tab}` : ""}`;

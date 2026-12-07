@@ -108,6 +108,9 @@ test("coffee: nav and footer, ₹90 modal, Checkout gets the server's order, suc
   await expect(dialog).toContainText("Thank you for supporting Green Computer!");
   await expect(dialog).toContainText("Your contribution helps us continue building better tools for the developer community.");
   await expect(dialog).toContainText(PAYMENT);
+  await expect(dialog.getByText("Confirmed", { exact: true })).toBeVisible();
+  const thanksAxe = await new AxeBuilder({ page }).include("dialog[open]").analyze();
+  expect(thanksAxe.violations.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
 
   expect(calls.order).toBe(1);
   expect(calls.verify).toEqual([{ razorpay_order_id: ORDER, razorpay_payment_id: PAYMENT, razorpay_signature: SIG }]);

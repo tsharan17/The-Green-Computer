@@ -21,11 +21,17 @@
 button.coffee-nav { font-size: 13px; padding: 4px 10px; border-color: var(--line-strong); white-space: nowrap; }
 .pub-nav button.coffee-nav { background: transparent; }
 
-.coffee-foot { display: flex; align-items: center; gap: 8px 16px; flex-wrap: wrap; margin: 0 0 12px; }
-.coffee-foot p { margin: 0; flex: 1 1 280px; }
+.coffee-foot {
+  display: flex; align-items: center; gap: 10px 16px; flex-wrap: wrap; margin: 0 0 12px; padding: 12px 16px;
+  background: var(--panel); border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: var(--radius);
+}
+.coffee-foot p { margin: 0; flex: 1 1 280px; color: var(--muted); }
 .coffee-foot strong { margin-right: 6px; color: var(--ink); }
-.sidebar .coffee-foot { margin-top: 12px; font-size: 12px; }
-.sidebar .coffee-foot button { font-size: 12px; padding: 4px 10px; }
+.coffee-foot button { white-space: nowrap; }
+.sidebar .coffee-foot { flex: none; margin-top: 12px; font-size: 12px; padding: 10px 12px; }
+.sidebar .coffee-foot p { flex-basis: 100%; }
+.sidebar .coffee-foot strong { display: block; margin: 0 0 2px; }
+.sidebar .coffee-foot button { font-size: 12px; padding: 5px 10px; width: 100%; }
 
 .gc-dialog {
   border: 1px solid var(--line-strong); border-radius: 6px; padding: 0; background: var(--panel); color: var(--ink);
@@ -64,3 +70,6 @@ button.coffee-nav { font-size: 13px; padding: 4px 10px; border-color: var(--line
   .pub-nav { gap: 6px 12px; }
 }
 .legal-links button.link { font-size: 13px; color: var(--muted); text-decoration: underline; padding: 0; }
+
+.coffee-thanks .kv { margin: 4px 0 10px; }
+.coffee-thanks code { font-size: 12.5px; word-break: break-all; }

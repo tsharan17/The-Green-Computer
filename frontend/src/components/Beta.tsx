@@ -75,7 +75,7 @@ export function CoffeeFooter() {
   return (
     <div className="coffee-foot">
       <p><strong>Buy me a coffee <span aria-hidden>☕</span></strong> Enjoying Green Computer? Support independent development and help us keep improving the platform.</p>
-      <button type="button" onClick={openCoffee}>Buy Me a Coffee - ₹90</button>
+      <button type="button" className="primary" onClick={openCoffee}>Buy Me a Coffee - ₹90</button>
     </div>
   );
 }
@@ -306,12 +306,7 @@ function CoffeeDialog({ open, onClose, onReopen }: { open: boolean; onClose: () 
     <Modal open={open} onClose={close} labelledBy="coffee-title">
       <h2 id="coffee-title">Buy me a coffee <span aria-hidden>☕</span></h2>
       {state === "done" ? (
-        <div role="status">
-          <p className="ok-note"><strong>Thank you for supporting Green Computer!</strong></p>
-          <p>Your contribution helps us continue building better tools for the developer community.</p>
-          <p className="muted">Payment id: {paymentId}</p>
-          <div className="gc-dialog-actions"><button type="button" className="primary" onClick={close}>Close</button></div>
-        </div>
+        <CoffeeThanks paymentId={paymentId} onClose={close} onFeedback={() => { close(); openFeedback(); }} />
       ) : state === "verifying" ? (
         <p role="status" aria-busy="true">Confirming your payment with Razorpay…</p>
       ) : (
@@ -330,6 +325,26 @@ function CoffeeDialog({ open, onClose, onReopen }: { open: boolean; onClose: () 
         </>
       )}
     </Modal>
+  );
+}
+
+/** What a supporter sees once Razorpay and our server have both confirmed the payment. */
+function CoffeeThanks({ paymentId, onClose, onFeedback }: { paymentId: string; onClose: () => void; onFeedback: () => void }) {
+  return (
+    <div className="coffee-thanks" role="status">
+      <p className="note-ok"><strong>Thank you for supporting Green Computer!</strong></p>
+      <p>Your contribution helps us continue building better tools for the developer community.</p>
+      <dl className="kv">
+        <dt>Contribution</dt><dd>₹90, one coffee</dd>
+        <dt>Status</dt><dd><span className="badge badge-measured">Confirmed</span> <span className="muted">by Razorpay</span></dd>
+        <dt>Payment id</dt><dd><code>{paymentId}</code></dd>
+      </dl>
+      <p className="muted small">Keep the payment id if you need to write to us about this payment.</p>
+      <div className="gc-dialog-actions">
+        <button type="button" onClick={onFeedback}>Send feedback</button>
+        <button type="button" className="primary" onClick={onClose}>Close</button>
+      </div>
+    </div>
   );
 }
 
