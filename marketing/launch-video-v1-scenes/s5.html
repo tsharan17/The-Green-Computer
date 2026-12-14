@@ -1,0 +1,48 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #15181b; overflow: hidden; font-family: "IBM Plex Sans", sans-serif; color: #efe8d8; }
+    #s5-bgcam { position: absolute; left: 0; top: 0; width: 1080px; height: 1080px; }
+    #s5-bgcam img { position: absolute; left: 0; top: 0; width: 1080px; height: 1080px; display: block; }
+    #s5-lockup { position: absolute; left: 0; right: 0; top: 270px; display: flex; align-items: center; justify-content: center; gap: 30px; }
+    #s5-markwrap { position: relative; width: 132px; height: 132px; }
+    #s5-mark { position: absolute; inset: 0; width: 132px; height: 132px; }
+    #s5-word { font-size: 64px; font-weight: 600; letter-spacing: -0.01em; white-space: nowrap; }
+    #s5-pw { position: absolute; inset: 0; }
+    #s5-panel { position: absolute; left: 70px; right: 70px; top: 440px; height: 286px; border-radius: 16px; background: rgba(13, 30, 21, 0.78);
+      border: 1px solid rgba(76, 187, 23, 0.34); box-shadow: 0 18px 50px rgba(0, 0, 0, 0.4); }
+    #s5-tag { position: absolute; left: 0; right: 0; top: 470px; text-align: center; font-size: 44px; font-weight: 600; letter-spacing: 0.05em; }
+    #s5-tag span { display: inline-block; }
+    #s5-beta { position: absolute; left: 0; right: 0; top: 600px; text-align: center; font-size: 36px; font-weight: 700; letter-spacing: 0.14em; color: #4cbb17; }
+    #s5-cta { position: absolute; left: 0; right: 0; top: 662px; text-align: center; font-size: 28px; font-weight: 500; letter-spacing: 0.12em; color: #cfc8b8; }
+    #s5-url { position: absolute; left: 150px; width: 780px; top: 770px; height: 92px; border-radius: 10px; background: #1f7a35; color: #ffffff;
+      display: flex; align-items: center; justify-content: center; font-size: 34px; font-weight: 600; letter-spacing: 0.01em; }
+  </style>
+  <div id="root" data-composition-id="s5" data-width="1080" data-height="1080">
+    <div id="s5-bg" class="clip" data-start="0" data-duration="5.4" style="position:absolute; inset:0;">
+      <div id="s5-bgcam"><img src="assets/art/circuit.jpg" alt="" /></div>
+    </div>
+    <div id="s5-lockup" class="clip" data-start="0.2" data-duration="5.2">
+      <div id="s5-markwrap"><img id="s5-mark" src="assets/brand/logo-mark.svg" alt="The Green Computer logo" /></div>
+      <div id="s5-word">The Green Computer</div>
+    </div>
+    <div id="s5-pw" class="clip" data-start="1.0" data-duration="4.4"><div id="s5-panel"></div></div>
+    <div id="s5-tag" class="clip" data-start="1.1" data-duration="4.3"><span>BUILD</span> <span>SMARTER.</span> <span>COMPUTE</span> <span>GREENER.</span></div>
+    <div id="s5-beta" class="clip" data-start="2.0" data-duration="3.4">PUBLIC BETA NOW OPEN</div>
+    <div id="s5-cta" class="clip" data-start="2.5" data-duration="2.9">EXPLORE. EXPERIMENT. SHARE FEEDBACK.</div>
+    <div id="s5-url" class="clip" data-start="3.0" data-duration="2.4">the-green-computer.onrender.com</div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#s5-bgcam", { scale: 1.0 }, { scale: 1.05, duration: 5.4, ease: "none", transformOrigin: "50% 60%" }, 0);
+    tl.fromTo("#s5-bgcam", { opacity: 0 }, { opacity: 1, duration: 0.4, ease: "power2.out" }, 0);
+    // the mark lands on the impact, then the wordmark wipes in beside it
+    tl.fromTo("#s5-mark", { scale: 1.6, opacity: 0, filter: "blur(10px)" }, { scale: 1, opacity: 1, filter: "blur(0px)", duration: 0.45, ease: "expo.out" }, 0.3);
+    tl.fromTo("#s5-word", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.55, ease: "power3.out" }, 0.6);
+    tl.fromTo("#s5-panel", { opacity: 0, scale: 0.92 }, { opacity: 1, scale: 1, duration: 0.4, ease: "back.out(1.6)" }, 1.02);
+    tl.fromTo("#s5-tag span", { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.13, stagger: 0.09, ease: "power2.out" }, 1.15);
+    tl.fromTo("#s5-beta", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.2, ease: "power2.out" }, 2.05);
+    tl.fromTo("#s5-cta", { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "power2.out" }, 2.55);
+    tl.fromTo("#s5-url", { scale: 0.92, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.45, ease: "expo.out" }, 3.05);
+    window.__timelines["s5"] = tl;
+  </script>
+</template>

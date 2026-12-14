@@ -1,0 +1,1026 @@
+{
+  "ok": true,
+  "strict": false,
+  "browserSkipped": false,
+  "lint": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 6,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "timeline_track_too_dense",
+        "severity": "warning",
+        "message": "This HTML file has 6 timed elements. Smaller sub-compositions keep timelines easier to read, iterate on, and diff.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "C:\\MY PROJECTS\\The Green Computer\\The Green Computer\\marketing\\launch-video\\compositions\\s1.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move coherent scene groups into smaller .html files and mount them from the parent with data-composition-src so the timeline stays easier to inspect, revise, and validate."
+      },
+      {
+        "code": "timeline_track_too_dense",
+        "severity": "warning",
+        "message": "This HTML file has 8 timed elements. Smaller sub-compositions keep timelines easier to read, iterate on, and diff.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "C:\\MY PROJECTS\\The Green Computer\\The Green Computer\\marketing\\launch-video\\compositions\\s2.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move coherent scene groups into smaller .html files and mount them from the parent with data-composition-src so the timeline stays easier to inspect, revise, and validate."
+      },
+      {
+        "code": "timeline_track_too_dense",
+        "severity": "warning",
+        "message": "This HTML file has 5 timed elements. Smaller sub-compositions keep timelines easier to read, iterate on, and diff.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "C:\\MY PROJECTS\\The Green Computer\\The Green Computer\\marketing\\launch-video\\compositions\\s3.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move coherent scene groups into smaller .html files and mount them from the parent with data-composition-src so the timeline stays easier to inspect, revise, and validate."
+      },
+      {
+        "code": "nested_media_start_basis_ambiguous",
+        "severity": "warning",
+        "message": "<video id=\"s4-heat\"> has data-start=\"6.3\" inside a sub-composition. Nested media timing is local to its composition by default; a nonzero value can be confused with a legacy root-global timestamp.",
+        "selector": "#s4-heat",
+        "dataAttributes": {},
+        "sourceFile": "C:\\MY PROJECTS\\The Green Computer\\The Green Computer\\marketing\\launch-video\\compositions\\s4.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Keep data-start=\"6.3\" if it is composition-local. If this is a legacy root-global timestamp, add data-hf-media-start-basis=\"global\"; otherwise convert it to local time by subtracting the host start."
+      },
+      {
+        "code": "timeline_track_too_dense",
+        "severity": "warning",
+        "message": "This HTML file has 8 timed elements. Smaller sub-compositions keep timelines easier to read, iterate on, and diff.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "C:\\MY PROJECTS\\The Green Computer\\The Green Computer\\marketing\\launch-video\\compositions\\s4.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move coherent scene groups into smaller .html files and mount them from the parent with data-composition-src so the timeline stays easier to inspect, revise, and validate."
+      },
+      {
+        "code": "timeline_track_too_dense",
+        "severity": "warning",
+        "message": "This HTML file has 6 timed elements. Smaller sub-compositions keep timelines easier to read, iterate on, and diff.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "C:\\MY PROJECTS\\The Green Computer\\The Green Computer\\marketing\\launch-video\\compositions\\s5.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move coherent scene groups into smaller .html files and mount them from the parent with data-composition-src so the timeline stays easier to inspect, revise, and validate."
+      }
+    ],
+    "filesScanned": 6
+  },
+  "runtime": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": []
+  },
+  "layout": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 6,
+    "findings": [
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 1.667,
+        "selector": "#s1-aisle-cam",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": -104.71,
+          "top": -92.14,
+          "right": 1184.71,
+          "bottom": 1197.27,
+          "width": 1289.41,
+          "height": 1289.41
+        },
+        "containerSelector": "#s1-aisle",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1080,
+          "bottom": 1080,
+          "width": 1080,
+          "height": 1080
+        },
+        "overflow": {
+          "left": 104.71,
+          "right": 104.71,
+          "top": 92.14,
+          "bottom": 117.27
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/s1.html",
+        "bbox": {
+          "x": -104.71,
+          "y": -92.14,
+          "width": 1289.41,
+          "height": 1289.41
+        },
+        "firstSeen": 1.667,
+        "lastSeen": 1.667,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          1.667
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 5,
+        "selector": "#s2-board-cam",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": -108,
+          "top": -108,
+          "right": 1188,
+          "bottom": 1188,
+          "width": 1296,
+          "height": 1296
+        },
+        "containerSelector": "#s2-board",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1080,
+          "bottom": 1080,
+          "width": 1080,
+          "height": 1080
+        },
+        "overflow": {
+          "left": 108,
+          "right": 108,
+          "top": 108,
+          "bottom": 108
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/s2.html",
+        "bbox": {
+          "x": -108,
+          "y": -108,
+          "width": 1296,
+          "height": 1296
+        },
+        "firstSeen": 5,
+        "lastSeen": 5,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          5
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 8.333,
+        "selector": "#s2-sub-cam",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": -103.68,
+          "top": -86.4,
+          "right": 1149.12,
+          "bottom": 1166.4,
+          "width": 1252.8,
+          "height": 1252.8
+        },
+        "containerSelector": "#s2-sub",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1080,
+          "bottom": 1080,
+          "width": 1080,
+          "height": 1080
+        },
+        "overflow": {
+          "left": 103.68,
+          "right": 69.12,
+          "top": 86.4,
+          "bottom": 86.4
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/s2.html",
+        "bbox": {
+          "x": -103.68,
+          "y": -86.4,
+          "width": 1252.8,
+          "height": 1252.8
+        },
+        "firstSeen": 8.333,
+        "lastSeen": 8.333,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          8.333
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 18.333,
+        "selector": "#s4-c1 > img:nth-of-type(1)",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": 40,
+          "top": 330,
+          "right": 1544,
+          "bottom": 823.92,
+          "width": 1504,
+          "height": 493.92
+        },
+        "containerSelector": "#s4-c1",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 40,
+          "top": 330,
+          "right": 1040,
+          "bottom": 653,
+          "width": 1000,
+          "height": 323
+        },
+        "overflow": {
+          "right": 504,
+          "bottom": 170.92
+        },
+        "dataAttributes": {
+          "data-hf-render-id": "hf-media-8",
+          "data-hf-authored-opacity": ""
+        },
+        "sourceFile": "compositions/s4.html",
+        "bbox": {
+          "x": 40,
+          "y": 330,
+          "width": 1504,
+          "height": 493.92
+        },
+        "firstSeen": 18.333,
+        "lastSeen": 18.333,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          18.333
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 21.667,
+        "selector": "#s4-c4 > img:nth-of-type(1)",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": 64,
+          "top": 160,
+          "right": 1555,
+          "bottom": 676.77,
+          "width": 1491,
+          "height": 516.77
+        },
+        "containerSelector": "#s4-c4",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 40,
+          "top": 330,
+          "right": 1040,
+          "bottom": 690,
+          "width": 1000,
+          "height": 360
+        },
+        "overflow": {
+          "right": 515,
+          "top": 170
+        },
+        "dataAttributes": {
+          "data-hf-render-id": "hf-media-11",
+          "data-hf-authored-opacity": ""
+        },
+        "sourceFile": "compositions/s4.html",
+        "bbox": {
+          "x": 64,
+          "y": 160,
+          "width": 1491,
+          "height": 516.77
+        },
+        "firstSeen": 21.667,
+        "lastSeen": 21.667,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          21.667
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 21.667,
+        "selector": "#s4-busy",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": 64,
+          "top": 160,
+          "right": 1555,
+          "bottom": 676.77,
+          "width": 1491,
+          "height": 516.77
+        },
+        "containerSelector": "#s4-c4",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 40,
+          "top": 330,
+          "right": 1040,
+          "bottom": 690,
+          "width": 1000,
+          "height": 360
+        },
+        "overflow": {
+          "right": 515,
+          "top": 170
+        },
+        "dataAttributes": {
+          "data-hf-render-id": "s4-busy",
+          "data-hf-authored-opacity": "0"
+        },
+        "sourceFile": "compositions/s4.html",
+        "bbox": {
+          "x": 64,
+          "y": 160,
+          "width": 1491,
+          "height": 516.77
+        },
+        "firstSeen": 21.667,
+        "lastSeen": 21.667,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          21.667
+        ]
+      }
+    ],
+    "duration": 30,
+    "samples": [
+      1.667,
+      5,
+      8.333,
+      11.667,
+      15,
+      18.333,
+      21.667,
+      25,
+      28.333
+    ],
+    "transitionSamples": [],
+    "transitionSamplesDropped": 0,
+    "tolerance": 2,
+    "totalIssueCount": 6,
+    "truncated": false,
+    "faceCheck": {
+      "ran": true,
+      "candidates": 0,
+      "faces": 0
+    }
+  },
+  "motion": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": false,
+    "samples": 0
+  },
+  "contrast": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": true,
+    "samples": [
+      1.667,
+      8.333,
+      15,
+      21.667,
+      28.333
+    ],
+    "checked": 7,
+    "passed": 7
+  },
+  "craft": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 6,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"Hardware and software co-optimisation for AI.\" (7 words) is on screen 1.37 s (±0.01 s), under its 1.95 s floor: hold it about 0.5 s + 0.3 s a word (2.60 s here) before it leaves or changes; see references/motion.md.",
+        "text": "Hardware and software co-optimisation for AI.",
+        "selector": "#s4-desc",
+        "dataAttributes": {},
+        "sourceFile": "compositions/s4.html",
+        "bbox": {
+          "x": 186.19,
+          "y": 590,
+          "width": 707.6099999999999,
+          "height": 44
+        },
+        "time": 16.406,
+        "words": 7,
+        "seconds": 1.367,
+        "floorSeconds": 1.95,
+        "measured": [
+          {
+            "time": 16.125,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 16.25,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 16.375,
+            "opacity": 0.23,
+            "heightPx": 44
+          },
+          {
+            "time": 16.5,
+            "opacity": 0.98,
+            "heightPx": 44
+          },
+          {
+            "time": 16.625,
+            "opacity": 1,
+            "heightPx": 44
+          },
+          {
+            "time": 16.75,
+            "opacity": 1,
+            "heightPx": 44
+          },
+          {
+            "time": 16.875,
+            "opacity": 1,
+            "heightPx": 44
+          },
+          {
+            "time": 17.375,
+            "opacity": 1,
+            "heightPx": 44
+          },
+          {
+            "time": 17.5,
+            "opacity": 1,
+            "heightPx": 44
+          },
+          {
+            "time": 17.625,
+            "opacity": 1,
+            "heightPx": 44
+          },
+          {
+            "time": 17.75,
+            "opacity": 0.7,
+            "heightPx": 44
+          },
+          {
+            "time": 17.875,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 18,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 18.125,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"Add your AI model\" (4 words) is on screen 0.93 s (±0.01 s), under its 1.27 s floor: hold it about 0.5 s + 0.3 s a word (1.70 s here) before it leaves or changes; see references/motion.md.",
+        "text": "Add your AI model",
+        "selector": "#s4-b2 > div:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/s4.html",
+        "bbox": {
+          "x": 108,
+          "y": 150,
+          "width": 444.80999999999995,
+          "height": 67
+        },
+        "time": 19.07,
+        "words": 4,
+        "seconds": 0.93,
+        "floorSeconds": 1.275,
+        "measured": [
+          {
+            "time": 18.75,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 18.875,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 19,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 19.125,
+            "opacity": 0.91,
+            "heightPx": 67
+          },
+          {
+            "time": 19.25,
+            "opacity": 1,
+            "heightPx": 67
+          },
+          {
+            "time": 19.375,
+            "opacity": 1,
+            "heightPx": 67
+          },
+          {
+            "time": 19.5,
+            "opacity": 1,
+            "heightPx": 67
+          },
+          {
+            "time": 19.625,
+            "opacity": 1,
+            "heightPx": 67
+          },
+          {
+            "time": 19.75,
+            "opacity": 1,
+            "heightPx": 67
+          },
+          {
+            "time": 19.875,
+            "opacity": 1,
+            "heightPx": 67
+          },
+          {
+            "time": 20,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 20.125,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 20.25,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"Choose the hardware\" (3 words) is on screen 0.93 s (±0.01 s), under its 1.05 s floor: hold it about 0.5 s + 0.3 s a word (1.40 s here) before it leaves or changes; see references/motion.md.",
+        "text": "Choose the hardware",
+        "selector": "#s4-b3 > div:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/s4.html",
+        "bbox": {
+          "x": 108,
+          "y": 150,
+          "width": 507.30999999999995,
+          "height": 67
+        },
+        "time": 20.07,
+        "words": 3,
+        "seconds": 0.93,
+        "floorSeconds": 1.05,
+        "measured": [
+          {
+            "time": 19.75,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 19.875,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 20,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 20.125,
+            "opacity": 0.91,
+            "heightPx": 67
+          },
+          {
+            "time": 20.25,
+            "opacity": 1,
+            "heightPx": 67
+          },
+          {
+            "time": 20.375,
+            "opacity": 1,
+            "heightPx": 67
+          },
+          {
+            "time": 20.5,
+            "opacity": 1,
+            "heightPx": 67
+          },
+          {
+            "time": 20.625,
+            "opacity": 1,
+            "heightPx": 67
+          },
+          {
+            "time": 20.75,
+            "opacity": 1,
+            "heightPx": 67
+          },
+          {
+            "time": 20.875,
+            "opacity": 1,
+            "heightPx": 67
+          },
+          {
+            "time": 21,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 21.125,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 21.25,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"Predicted heat, part by part\" (5 words) is on screen 1.34 s (±0.01 s), under its 1.50 s floor: hold it about 0.5 s + 0.3 s a word (2.00 s here) before it leaves or changes; see references/motion.md.",
+        "text": "Predicted heat, part by part",
+        "selector": "#s4-b5 > div:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/s4.html",
+        "bbox": {
+          "x": 108,
+          "y": 150,
+          "width": 657.59,
+          "height": 67
+        },
+        "time": 21.969,
+        "words": 5,
+        "seconds": 1.336,
+        "floorSeconds": 1.5,
+        "measured": [
+          {
+            "time": 21.625,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 21.75,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 21.875,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 22,
+            "opacity": 0.91,
+            "heightPx": 67
+          },
+          {
+            "time": 22.125,
+            "opacity": 1,
+            "heightPx": 67
+          },
+          {
+            "time": 22.25,
+            "opacity": 1,
+            "heightPx": 67
+          },
+          {
+            "time": 22.375,
+            "opacity": 1,
+            "heightPx": 67
+          },
+          {
+            "time": 22.875,
+            "opacity": 1,
+            "heightPx": 67
+          },
+          {
+            "time": 23,
+            "opacity": 1,
+            "heightPx": 67
+          },
+          {
+            "time": 23.125,
+            "opacity": 1,
+            "heightPx": 67
+          },
+          {
+            "time": 23.25,
+            "opacity": 1,
+            "heightPx": 67
+          },
+          {
+            "time": 23.375,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 23.5,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 23.625,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"Ranked changes that fix it\" (5 words) is on screen 1.23 s (±0.01 s), under its 1.50 s floor: hold it about 0.5 s + 0.3 s a word (2.00 s here) before it leaves or changes; see references/motion.md.",
+        "text": "Ranked changes that fix it",
+        "selector": "#s4-b6 > div:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/s4.html",
+        "bbox": {
+          "x": 108,
+          "y": 150,
+          "width": 617.5,
+          "height": 67
+        },
+        "time": 23.367,
+        "words": 5,
+        "seconds": 1.234,
+        "floorSeconds": 1.5,
+        "measured": [
+          {
+            "time": 23,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 23.125,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 23.25,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 23.375,
+            "opacity": 0.75,
+            "heightPx": 67
+          },
+          {
+            "time": 23.5,
+            "opacity": 1,
+            "heightPx": 67
+          },
+          {
+            "time": 23.625,
+            "opacity": 1,
+            "heightPx": 67
+          },
+          {
+            "time": 23.75,
+            "opacity": 1,
+            "heightPx": 67
+          },
+          {
+            "time": 24.125,
+            "opacity": 1,
+            "heightPx": 67
+          },
+          {
+            "time": 24.25,
+            "opacity": 1,
+            "heightPx": 67
+          },
+          {
+            "time": 24.375,
+            "opacity": 1,
+            "heightPx": 67
+          },
+          {
+            "time": 24.5,
+            "opacity": 1,
+            "heightPx": 67
+          },
+          {
+            "time": 24.625,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 24.75,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 24.875,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"All figures: engine predictions.\" (4 words) is on screen 1.10 s (±0.01 s), under its 1.27 s floor: hold it about 0.5 s + 0.3 s a word (1.70 s here) before it leaves or changes; see references/motion.md.",
+        "text": "All figures: engine predictions.",
+        "selector": "#s4-note",
+        "dataAttributes": {},
+        "sourceFile": "compositions/s4.html",
+        "bbox": {
+          "x": 108,
+          "y": 640,
+          "width": 406.69000000000005,
+          "height": 39
+        },
+        "time": 23.5,
+        "words": 4,
+        "seconds": 1.102,
+        "floorSeconds": 1.275,
+        "measured": [
+          {
+            "time": 23.125,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 23.25,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 23.375,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 23.5,
+            "opacity": 0.64,
+            "heightPx": 39
+          },
+          {
+            "time": 23.625,
+            "opacity": 0.96,
+            "heightPx": 39
+          },
+          {
+            "time": 23.75,
+            "opacity": 1,
+            "heightPx": 39
+          },
+          {
+            "time": 23.875,
+            "opacity": 1,
+            "heightPx": 39
+          },
+          {
+            "time": 24.125,
+            "opacity": 1,
+            "heightPx": 39
+          },
+          {
+            "time": 24.25,
+            "opacity": 1,
+            "heightPx": 39
+          },
+          {
+            "time": 24.375,
+            "opacity": 1,
+            "heightPx": 39
+          },
+          {
+            "time": 24.5,
+            "opacity": 1,
+            "heightPx": 39
+          },
+          {
+            "time": 24.625,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 24.75,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 24.875,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      }
+    ],
+    "enabled": true,
+    "step": 0.125,
+    "samples": 240
+  },
+  "audio": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": []
+  },
+  "hdr": {
+    "autoPromotion": null,
+    "inspection": "available"
+  },
+  "snapshots": {
+    "enabled": false,
+    "files": [],
+    "times": [],
+    "findingFiles": []
+  },
+  "saved": {
+    "id": "35f7c012-9fc8-40c2-a6d6-5f5426263096",
+    "revision": "cc871c30-afbd-479b-b7ed-827d953c7899",
+    "report": "C:\\MY PROJECTS\\The Green Computer\\The Green Computer\\marketing\\launch-video\\.hyperframes\\artifacts\\checks\\35f7c012-9fc8-40c2-a6d6-5f5426263096.json",
+    "attribution": "recorded-revision"
+  },
+  "_meta": {
+    "version": "0.10.20",
+    "updateAvailable": false
+  }
+}

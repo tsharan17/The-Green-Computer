@@ -1,0 +1,105 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #15181b; overflow: hidden; font-family: "IBM Plex Sans", sans-serif; color: #efe8d8; }
+    #s3-cam { position: absolute; left: 0; top: 0; width: 1080px; height: 1080px; }
+    #s3-cam img { position: absolute; left: 0; top: 0; width: 1080px; height: 1080px; display: block; }
+    .cell { position: absolute; width: 130px; height: 130px; border-radius: 4px; }
+    .idle { background: rgba(21, 24, 27, 0.62); outline: 2px solid rgba(239, 232, 216, 0.18); }
+    .busy { outline: 3px solid #e0a24a; background: rgba(224, 162, 74, 0.12); }
+    .lit { position: absolute; width: 130px; height: 130px; border-radius: 4px; opacity: 0; outline: 4px solid #4cbb17; background: rgba(76, 187, 23, 0.16); }
+    #s3-graph { position: absolute; left: 0; top: 0; width: 1080px; height: 1080px; }
+    #s3-bgcam { position: absolute; left: 0; top: 0; width: 1080px; height: 1080px; }
+    #s3-bgcam img { position: absolute; left: 0; top: 0; width: 1080px; height: 1080px; display: block; }
+    #s3-tint { position: absolute; inset: 0; background: rgba(12, 16, 14, 0.62); }
+    .pop { position: absolute; left: 72px; border-radius: 12px; background: rgba(13, 30, 21, 0.86); border: 1px solid rgba(76, 187, 23, 0.34);
+      border-left: 6px solid #4cbb17; box-shadow: 0 14px 40px rgba(0, 0, 0, 0.35); transform-origin: 0% 50%; }
+    #s3-qb { top: 72px; max-width: 936px; padding: 18px 28px 20px; font-size: 42px; font-weight: 500; line-height: 1.22; border-left-color: #d9933d; }
+    #s3-ab { top: 72px; max-width: 936px; padding: 20px 30px 22px; font-size: 52px; font-weight: 600; letter-spacing: 0.04em; line-height: 1.12; }
+    #s3-ab b { color: #4cbb17; font-weight: 600; }
+    .lab .pop { padding: 8px 18px 10px; font-size: 26px; font-weight: 600; letter-spacing: 0.14em; color: #e3dccb; white-space: nowrap; border-left-width: 4px; }
+    #s3-lb-sw { top: 222px; } #s3-lb-hw { top: 500px; }
+  </style>
+  <div id="root" data-composition-id="s3" data-width="1080" data-height="1080">
+    <div id="s3-bg" class="clip" data-start="0" data-duration="4.6" style="position:absolute; inset:0;">
+      <div id="s3-bgcam"><img src="assets/art/board.jpg" alt="" /></div>
+      <div id="s3-tint"></div>
+    </div>
+    <div id="s3-world" class="clip" data-start="0" data-duration="4.6" style="position:absolute; inset:0;">
+      <div id="s3-cam">
+        <img src="assets/art/die.jpg" alt="" />
+        <div id="s3-cells"></div>
+        <div id="s3-lits"></div>
+      </div>
+      <svg id="s3-graph" viewBox="0 0 1080 1080" aria-hidden="true">
+        <g id="s3-edges" stroke="#efe8d8" stroke-width="1.4" stroke-opacity="0.45"></g>
+        <g id="s3-nodes" fill="#15181b" stroke="#efe8d8" stroke-width="2.6"></g>
+      </svg>
+    </div>
+    <div id="s3-lab-sw" class="clip lab" data-start="0.5" data-duration="1.6"><div id="s3-lb-sw" class="pop">AI MODEL · SOFTWARE</div></div>
+    <div id="s3-lab-hw" class="clip lab" data-start="0.5" data-duration="1.6"><div id="s3-lb-hw" class="pop">HARDWARE · SILICON</div></div>
+    <div id="s3-q" class="clip" data-start="0.1" data-duration="2.5"><div id="s3-qb" class="pop">What if we stopped optimising them in isolation?</div></div>
+    <div id="s3-a" class="clip" data-start="2.7" data-duration="1.9"><div id="s3-ab" class="pop">HARDWARE + SOFTWARE.<br /><b>ONE</b> OPTIMISATION PROBLEM.</div></div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const F = [0.16, 0.34, 0.66, 0.84], busy = [1, 6, 11];
+    // the same die and blocks scene 2 ended on
+    const cells = document.querySelector("#s3-cells"), lits = document.querySelector("#s3-lits");
+    let n = 0;
+    for (const fy of F) for (const fx of F) {
+      const c = document.createElement("div");
+      c.className = "cell " + (busy.includes(n) ? "busy" : "idle");
+      c.style.left = fx * 1080 - 65 + "px"; c.style.top = fy * 1080 - 65 + "px";
+      cells.appendChild(c);
+      const l = document.createElement("div");
+      l.className = "lit";
+      l.style.left = fx * 1080 - 65 + "px"; l.style.top = fy * 1080 - 65 + "px";
+      lits.appendChild(l);
+      n++;
+    }
+    // the die steps back into a hardware layer: scale 0.426 centred at (540, 780)
+    const S = 0.426, CY = 780;
+    tl.fromTo("#s3-cam", { scale: 1, y: 0 }, { scale: S, y: CY - 540, duration: 0.8, ease: "power3.inOut", transformOrigin: "50% 50%" }, 0);
+    // the model graph above it: 4 layers of 4 units, deliberately out of step with the blocks below
+    const toScreen = (f, c) => c + (f * 1080 - 540) * S;
+    const start = (ci, ri) => [[210, 385, 695, 870][ci] + (ri % 2 ? 22 : -18), [290, 330, 400, 440][ri] + (ci % 2 ? 10 : 0)];
+    const end = (ci, ri) => [toScreen(F[ci], 540), toScreen(F[ri], CY)];
+    const svgNS = "http://www.w3.org/2000/svg";
+    const edges = document.querySelector("#s3-edges"), nodes = document.querySelector("#s3-nodes");
+    const T0 = 1.9, D = 1.0, E = "power3.inOut";
+    for (let c = 0; c < 3; c++) for (let a = 0; a < 4; a++) for (let b = 0; b < 4; b++) {
+      const l = document.createElementNS(svgNS, "line");
+      const [x1, y1] = start(c, a), [x2, y2] = start(c + 1, b), [X1, Y1] = end(c, a), [X2, Y2] = end(c + 1, b);
+      l.setAttribute("x1", x1); l.setAttribute("y1", y1); l.setAttribute("x2", x2); l.setAttribute("y2", y2);
+      edges.appendChild(l);
+      tl.fromTo(l, { attr: { x1, y1, x2, y2 } }, { attr: { x1: X1, y1: Y1, x2: X2, y2: Y2 }, duration: D, ease: E }, T0);
+    }
+    for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) {
+      const k = document.createElementNS(svgNS, "circle");
+      const [cx, cy] = start(c, r), [X, Y] = end(c, r);
+      k.setAttribute("r", "13"); k.setAttribute("cx", cx); k.setAttribute("cy", cy);
+      nodes.appendChild(k);
+      tl.fromTo(k, { attr: { cx, cy } }, { attr: { cx: X, cy: Y }, duration: D, ease: E }, T0);
+    }
+    tl.fromTo("#s3-graph", { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "power2.out" }, 0.45);
+    // landing: every block now carries work, in the accent green
+    tl.to("#s3-nodes", { attr: { stroke: "#4cbb17", fill: "#4cbb17" }, duration: 0.2 }, T0 + D - 0.05);
+    tl.to("#s3-edges", { attr: { stroke: "#4cbb17", "stroke-opacity": 0.7 }, duration: 0.2 }, T0 + D - 0.05);
+    tl.to("#s3-cells .cell", { opacity: 0, duration: 0.2 }, T0 + D - 0.05);
+    tl.fromTo("#s3-lits .lit", { opacity: 0 }, { opacity: 1, duration: 0.25, stagger: 0.02, ease: "power2.out", immediateRender: false }, T0 + D - 0.05);
+    // words
+    // full-frame board behind, slow push
+    tl.fromTo("#s3-bgcam", { scale: 1.15 }, { scale: 1.25, duration: 4.6, ease: "none", transformOrigin: "50% 50%" }, 0);
+    tl.to("#s3-bg", { opacity: 0, duration: 0.2, ease: "power3.in" }, 4.4);
+    // words pop up in tinted boxes
+    const pop = (sel, t) => tl.fromTo(sel, { opacity: 0, scale: 0.88, y: 18 }, { opacity: 1, scale: 1, y: 0, duration: 0.35, ease: "back.out(1.7)" }, t);
+    pop("#s3-qb", 0.15);
+    tl.to("#s3-qb", { opacity: 0, scale: 0.96, duration: 0.15, ease: "power3.in" }, 2.45);
+    pop("#s3-lb-sw", 0.55); pop("#s3-lb-hw", 0.65);
+    tl.to(".lab .pop", { opacity: 0, duration: 0.2 }, 1.85);
+    pop("#s3-ab", 2.75);
+    // out: the whole layer stack recedes as the product arrives
+    tl.to("#s3-world", { opacity: 0, duration: 0.2, ease: "power3.in" }, 4.4);
+    window.__timelines["s3"] = tl;
+  </script>
+</template>
