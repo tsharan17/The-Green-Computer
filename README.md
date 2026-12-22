@@ -1,158 +1,235 @@
+<div align="center">
+
+<img src="docs/images/banner.svg" alt="The Green Computer" width="100%">
+
 # The Green Computer
 
-A vendor-neutral AI and hardware co-design platform. Describe or upload an AI model and a hardware
-system, set what must be true, and see how the model will execute on that hardware before anything
-is built: latency, memory, power, energy, heat, throttling, cost and carbon, operator by operator.
-Then choose software and hardware changes, compare the result against today, run the model for
-real where you can, and export what you decided.
+## ***"Will your AI model run on your hardware? Find out before you build it."***
 
-It runs entirely on your own machine: no API keys, no vendor accounts, no AI provider. Local NVIDIA
-GPUs and your own devices (through the device agent) are optional ways to measure, never requirements.
+**A vendor-neutral platform for designing AI models and hardware together.**<br>
+Predict latency, memory, power, energy, heat, throttling, cost and carbon. Try changes. Verify. Export.
 
-## Use it online
+[![Live](https://img.shields.io/badge/live-open%20the%20app-2ea44f?style=for-the-badge)](https://the-green-computer.onrender.com)
 
-The hosted service is free in early access. Its home page shows what it does. Under **Try an example**
-there are six worked analyses that need no account, and **Global impact** tells the story of what
-planning AI for energy could save. A free account lets you analyse your own models and hardware. On the hosted
-service, models are analysed and never executed: timed runs happen on a device you pair yourself.
-It is operated by T Sharan; the Terms and Privacy Policy are linked from every page.
+[![license: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
+![python: 3.11+](https://img.shields.io/badge/python-3.11%2B-3776ab?logo=python&logoColor=white)
+![React: TypeScript](https://img.shields.io/badge/React-TypeScript-61dafb?logo=react&logoColor=white)
+![backend tests: 365 passing](https://img.shields.io/badge/backend%20tests-365%20passing-brightgreen)
+![API keys: none needed](https://img.shields.io/badge/API%20keys-none%20needed-2ea44f)
+![status: public beta](https://img.shields.io/badge/status-public%20beta-orange)
 
-It works on phones too, and you can install it as an app: use **Install the app** where your browser
-offers it (Chrome, Edge, Android), or **Share → Add to Home Screen** in Safari on iPhone and iPad.
-The installed app opens like any other, but it still needs a connection: results are always worked
-out on the server and nothing about your account is stored on the device.
+**[Try it online](#try-it-online)** · **[Architecture](docs/architecture.md)** · **[Run it yourself](#run-it-yourself)**
 
-To host your own copy (free tiers on Render, Neon and Cloudflare R2, or one machine with Docker),
-see [docs/deploy.md](docs/deploy.md).
+<table>
+  <tr>
+    <td align="center" width="25%"><h3>🔮 Predict</h3><sub>Power, heat and throttling solved together, <b>before the hardware exists</b></sub></td>
+    <td align="center" width="25%"><h3>💡 Recommend</h3><sub>Ranked changes to the model, software, settings, board and cooling</sub></td>
+    <td align="center" width="25%"><h3>⚡ See the impact</h3><sub>Click a change and the engine <b>re-runs everything</b></sub></td>
+    <td align="center" width="25%"><h3>🛡️ Trust it</h3><sub>Every number has a range and a source</sub></td>
+  </tr>
+</table>
 
-## Run it on your own machine
+> **What is new:** one deterministic engine covers the model, the software, the chip and the cooling, so every
+> recommendation comes with its own computed before and after. No AI provider is involved.
 
-- **Windows:** double-click **`Start The Green Computer.bat`** in this folder.
-- **macOS / Linux:** run `./start.sh`.
+</div>
 
-It opens http://localhost:8000 in your browser. Keep the window open while you use the app, and
-press Ctrl+C there to stop. The first start takes a few minutes: it creates the Python environment
-and builds the interface, and needs Python 3.11+ and Node.js 20+. Later starts take seconds. Your
-data stays in `green_computer.db` and `gc_data/` in this folder. Options: `--port 8080`,
-`--rebuild`, `--no-browser`.
+---
+
+## Contents
+
+[The problem](#the-problem) · [See it](#see-it) · [Try it online](#try-it-online) · [Why it is different](#why-it-is-different) · [What you can do](#what-you-can-do) · [Hardware and models included](#hardware-and-models-included) · [How it works](#how-it-works) · [Run it yourself](#run-it-yourself) · [Tests](#tests) · [What is and is not verified](#what-is-and-is-not-verified) · [Repository map](#repository-map) · [Related](#related) · [Tech stack](#tech-stack) · [Licence](#licence)
+
+## The problem
+
+> [!IMPORTANT]
+> Teams put AI on cameras, robots and small boards, then discover **too late** that the model overheats, slows itself down, breaks the power
+> budget or sits on the wrong chip. Fixing it takes weeks of trial and error.
+
+**The Green Computer shows it before anything is built.** From the built-in *Smart camera* example, YOLOv8n on a Jetson Orin Nano 8GB, 30 inputs a
+second at 35 °C:
+
+| | Today | With the recommended changes |
+|---|:---:|:---:|
+| **Outcome** | ⚠️ Uncertain | ✅ Predicted feasible |
+| **Latency** | 12.4 ms | 10.8 ms |
+| **Power** | 9.63 W | **4.35 W** (55% less) |
+| **Temperature** | 73.5 °C | 52.4 °C |
+| **Energy per input** | 321 mJ | 145 mJ |
+
+<sub>These are predictions from the engine, not measurements on a device.</sub>
+
+## See it
+
+<table>
+  <tr>
+    <td width="50%"><a href="docs/images/home.jpg"><img src="docs/images/home.jpg" alt="Home page: Will your AI model run on your hardware?"></a><br><sub><b>Start here.</b> The home page explains it and needs no account.</sub></td>
+    <td width="50%"><a href="docs/images/example.jpg"><img src="docs/images/example.jpg" alt="Worked example: smart camera, before and after"></a><br><sub><b>Try an example.</b> A plain answer, what limits it, and which changes help.</sub></td>
+  </tr>
+</table>
+
+## Try it online
+
+Open **[the-green-computer.onrender.com](https://the-green-computer.onrender.com)**. It is free in early access. The first visit can take a minute while the free server wakes up.
+
+1. **Try an example:** six worked analyses, no account needed.
+2. **Create a free account** to analyse your own model and hardware.
+3. **Global impact** shows what planning AI for energy could save.
+4. **Install it:** *Install the app* in Chrome, Edge or Android, or *Share → Add to Home Screen* on iPhone and iPad. It still needs a connection.
+
+On the hosted service, models are analysed and **never executed**. Timed runs happen on a device you pair yourself. Operated by T Sharan; Terms and Privacy are linked on every page.
+
+## Why it is different
+
+<table>
+  <tr>
+    <td width="25%" valign="top"><h3>📏 Honest numbers</h3>Every metric has a <code>low..high</code> range and a source: analytical, calibrated, measured, vendor specification or assumed.</td>
+    <td width="25%" valign="top"><h3>🧭 Vendor-neutral</h3>From microcontrollers to data-centre GPUs, or describe your own hardware.</td>
+    <td width="25%" valign="top"><h3>🔒 Yours</h3>Run it entirely on your own machine, with no keys, no vendor accounts and no AI provider.</td>
+    <td width="25%" valign="top"><h3>🚧 Clear about gaps</h3>Unsupported files get a “planned” message and what to send instead, never a fake success.</td>
+  </tr>
+</table>
 
 ## What you can do
 
-1. **Workspace.** Create an account; projects live in a private or a team workspace. Every change of
-   inputs is a version; every analysis, plan, upload and export is in the project's history.
-2. **Model and hardware.** Upload an ONNX model (validated, with a graph summary) or pick one of the
-   library models; pick a board, MCU, FPGA or accelerator from the library or describe your own.
-   Each hardware category lists exactly which files it accepts: device profiles (YAML/JSON, values
-   may carry units), Vivado / ST Edge AI / Vela reports, power and telemetry logs, firmware ELF
-   files, datasheets (read offline; scans go to OCR when installed, otherwise manual review).
-   Schematics, PCBs, RTL, netlists and assembly are shown as planned, with what to send instead.
-3. **Constraints and environment.** Throughput, power, latency, memory and accuracy limits; ambient
-   temperature, cooling, hours of use, electricity price and grid carbon; how it runs today.
-4. **Analysis (of today's setup only).** The verdict, what limits it, the numbers against your
-   limits, and four figures: a board heat map, the warm-up curve, where the energy goes and power
-   over one batch. No change is suggested here. Optional detail views (under "More detail") show a
-   **system map** (model stages on the hardware, memory paths, heat, bottlenecks, step-through
-   playback), an **execution timeline**, a **memory map** (tensor lifetimes, peak working set
-   against capacity), **thermal and cooling** (cooling charts that show how warm a room each
-   option can handle) and **energy and performance** (every metric with its range and source).
-5. **Recommendations: try changes.** Changes at five levels: the AI model, how it runs, hardware
-   settings, hardware or cooling choice, and directional chip/board ideas, ranked for your
-   requirements. Click one and the engine re-runs the analysis with it: new verdict, what moves, and
-   the same four figures today next to the change. Optionally ask the language model for more
-   candidates (see below); nothing it proposes is applied until the engine evaluates it.
-6. **Validation: plan, compare, measure.** Combine changes into a design plan; the engine
-   re-analyses today, each change alone and the combination, parameter by parameter. Plans are saved
-   as immutable versions. Run the model on this server's CPU (ONNX Runtime, isolated and
-   time-limited) for measured latency and a measured operator trace; import measurements (bench
-   JSON, CSV, JSON, nvidia-smi, tegrastats); compare predicted with measured and calibrate.
-7. **Results and export.** The engineering report (Markdown, HTML, PDF), plan JSON, comparisons and
-   recommendations (CSV/JSON), traces, a hardware change specification, a deployment
-   configuration, the recipe scripts, a complete plan package, and an INT8 ONNX model when
-   quantisation runs and its outputs match the original.
+```mermaid
+flowchart LR
+    A[1 Workspace] --> B[2 Model and<br/>hardware] --> C[3 Limits and<br/>environment] --> D[4 Analysis<br/>of today] --> E[5 Try<br/>changes] --> F[6 Plan, compare,<br/>measure] --> G[7 Report<br/>and export]
+    E -->|re-run| D
+```
 
-The app walks you through this in order: a numbered stepper at the top, the same six stages in the
-side navigation, and Back / Next buttons on every page.
+<details open>
+<summary><b>The seven steps</b></summary>
 
-## Honesty rules
+1. **Workspace.** Private or team projects. Every change of inputs is a version; every analysis, plan, upload and export is in the history.
+2. **Model and hardware.** Upload an ONNX model or pick from the library. Pick a board, microcontroller, FPGA or accelerator, or describe your own. Accepted files include device profiles
+   (YAML/JSON), Vivado, ST Edge AI and Vela reports, power logs, firmware ELF files and datasheets (read offline; you confirm each value).
+3. **Limits and environment.** Throughput, power, latency, memory and accuracy; room temperature, cooling, hours of use, electricity price and grid carbon.
+4. **Analysis of today's setup.** The verdict, what limits it, and four figures: board heat map, warm-up curve, where the energy goes, and power over one batch. More detail: system map, execution
+   timeline, memory map, cooling charts and every metric with its source.
+5. **Recommendations.** Changes at five levels: the model, how it runs, hardware settings, hardware or cooling, and directional chip or board ideas.
+6. **Plan, compare, measure.** Combine changes; the engine analyses today, each change alone, and all together. Run the model on your own CPU for measured latency, or import measurements
+   (JSON, CSV, nvidia-smi, tegrastats), then compare and calibrate.
+7. **Export.** Report (Markdown, HTML, PDF), plan, comparisons, traces, hardware change specification, deployment configuration, scripts, and an INT8 ONNX model when its outputs match the original.
 
-- Every number carries its range and its source: analytical, calibrated, measured, vendor
-  specification or assumed. Predicted traces are labelled predicted; only real runs or imported logs
-  are measured, and the two are never mixed.
-- Exports are labelled *generated and validated*, *generated* or *template*. No changed PCB, RTL or
-  chip-design file is ever produced; chip and board ideas are directional what-ifs.
-- Accuracy effects of quantisation or pruning are priors with stated risk, never promises.
-- The optional AI assistant cannot produce numbers; the engine computes all of them.
+</details>
 
-## Quick start
+<details>
+<summary><b>Honesty rules</b></summary>
+
+- Predicted traces are labelled predicted. Only real runs or imported logs are measured, and the two are never mixed.
+- Exports are labelled *generated and validated*, *generated* or *template*. No changed PCB, RTL or chip-design file is ever produced.
+- Accuracy effects of quantisation or pruning are estimates with stated risk, never promises.
+- Schematics, PCBs, RTL, netlists and assembly are planned, not supported.
+
+</details>
+
+## Hardware and models included
+
+| | In the library |
+|---|---|
+| **Edge boards** | Jetson Orin Nano, Orin NX and AGX Orin · Raspberry Pi 5, with or without Hailo-8L · Qualcomm QCS6490 · Kria KV260 |
+| **Accelerators** | Hailo-8 · Coral Edge TPU |
+| **Microcontrollers** | ESP32-S3 · nRF52840 · STM32H743 · STM32N6 |
+| **PCs** | Apple M4 · Ryzen AI 9 HX 370 · Core Ultra 7 258V · Snapdragon X Elite · this computer |
+| **Data-centre GPUs** | T4 · L4 · L40S · H100 SXM |
+| **Models** | YOLOv8 n, s and m · ResNet-50 · MobileNetV2 · four tiny models for microcontrollers |
+
+## How it works
+
+```mermaid
+flowchart LR
+    U([Browser<br/>React + Vite]) -->|/api/v1| API[FastAPI]
+    API --> AUTH[Accounts and<br/>workspaces]
+    API --> ENG[Engine<br/>roofline model + power,<br/>heat and throttling solver]
+    API --> TWIN[Digital twin<br/>predicted and<br/>measured traces]
+    API --> EXEC[Isolated worker<br/>ONNX Runtime]
+    API --> DB[(SQLite or<br/>PostgreSQL)]
+    AG([Device agent<br/>on your hardware]) -.->|measurements| API
+```
+
+The engine is pure and deterministic: no network and no language model. Full description: [docs/architecture.md](docs/architecture.md).
+
+## Run it yourself
+
+You need Python 3.11+ and Node.js 20+.
+
+| System | Start |
+|---|---|
+| **Windows** | Double-click **`Start The Green Computer.bat`** |
+| **macOS / Linux** | `./start.sh` |
+
+It opens http://localhost:8000. The first start takes a few minutes; later starts take seconds. Press Ctrl+C to stop. Your data stays in `green_computer.db` and `gc_data/`.
+Options: `--port 8080`, `--rebuild`, `--no-browser`.
+
+<details>
+<summary><b>Developer setup and Docker</b></summary>
 
 ```powershell
-scripts/dev.ps1          # Windows: installs, builds the UI, serves http://localhost:8000
+scripts/dev.ps1          # Windows
 ```
 ```bash
 scripts/dev.sh           # macOS / Linux / Git Bash
 ```
 
-Open http://localhost:8000, create an account (it comes with an example project), and press
-Analyse. Optional: `python scripts/demo_data.py http://localhost:8000` fills a demo account with
-analysed projects, a plan, exports and a local run.
+`python scripts/demo_data.py http://localhost:8000` fills a demo account with projects, a plan and exports.
 
-Production-like stack with PostgreSQL: `docker compose up --build` (see `docker-compose.yml`).
-Configuration is by environment variables; `.env.example` lists every one. Never commit `.env`.
+With PostgreSQL: `docker compose up --build`. Settings are environment variables, all listed in `.env.example`. Never commit `.env`.
 
-## Architecture
+To host your own copy on Render, Neon and Cloudflare R2, or on one machine, see [docs/deploy.md](docs/deploy.md).
 
-Workflow: inputs → verification → analysis → recommendations (engine, optional AI candidates) →
-validation (plan builder, real runs) → results and exports. The full description, with a status for
-each part, is in [docs/architecture.md](docs/architecture.md).
+</details>
 
-```
- Browser (React + Vite, hash routes)
-   │  /api/v1  (cookie session + CSRF header, or bearer token; X-GC-Workspace)
-   ▼
- FastAPI ── auth/ (accounts, sessions, workspaces) ── services/ ── db/ (SQLAlchemy, Alembic)
-   │                                                     │            SQLite locally, PostgreSQL in production
-   ├── engine/   pure, deterministic: roofline, power⇄temperature⇄throttling solver, uncertainty,
-   │             search, advice, plans, cooling catalogue, intake validators, report/PDF writers
-   ├── twin/     predicted and measured execution traces (schema green-computer.trace/1)
-   ├── providers/  ExecutionBackend (local CPU required; CUDA/TensorRT optional; your own device through
-   │               the device agent), BlobStore (local disk), EmailSender (log or SMTP), ArtifactGenerator labels
-   └── execution/  isolated worker process: benchmark with profiler, INT8 quantisation, comparison
-```
+## Tests
 
-Repository map: `backend/app` (API, engine, twin, providers, migrations), `backend/tests`,
-`frontend/src` (pages, twin views, components), `frontend/e2e` (Playwright), `bench/` (benchmark
-scripts for GPU hosts), `scripts/` (dev, acceptance, demo data, API docs, e2e server), `docs/`.
-
-## Checks
-
-```
-cd backend && .venv/Scripts/python -m pytest -q        # unit, API, integration (PostgreSQL with GC_TEST_PG_URL)
-cd backend && .venv/Scripts/python -m ruff check . && .venv/Scripts/python -m mypy app
+```bash
+cd backend && .venv/bin/python -m pytest -q
+cd backend && .venv/bin/python -m ruff check . && .venv/bin/python -m mypy app
 cd frontend && npm run lint && npm run build && npx playwright test
-python scripts/acceptance.py http://localhost:8000     # against a running server
+python scripts/acceptance.py http://localhost:8000
 ```
 
-Details: [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md), [docs/api.md](docs/api.md),
-[docs/security.md](docs/security.md), [docs/assumptions.md](docs/assumptions.md),
-[docs/LAUNCH_PLAN.md](docs/LAUNCH_PLAN.md).
+On Windows use `.venv/Scripts/python`. On 22 Dec 2026 the backend suite gave **365 passed, 3 skipped**.
 
 ## What is and is not verified
 
 | Piece | Status |
 |---|---|
-| Engine, API, accounts, tenancy, intake, twin, plans, exports | Tested: backend unit/API/integration tests, Playwright browser journeys, axe accessibility checks, acceptance script |
-| PostgreSQL | Migrations and a full journey tested against PostgreSQL 16; SQLite is the local default |
-| Local execution | Real ONNX Runtime CPU runs tested; measures latency and operator time, not power or temperature |
-| Predictions | Analytical with stated assumptions; the only measurements so far are CPU latencies on the development machine |
-| CUDA / TensorRT backends | Detected and gated; never run here (no NVIDIA GPU) |
-| Terms, privacy and acceptable-use pages | Written to match the implementation; **draft, needs professional legal review** |
-| Datasheet PDFs | Read offline by pattern; each value shows its page and line and must be confirmed. Tested with generated PDFs |
-| OCR for scanned PDFs | Implemented; untested here (no Tesseract installed) |
-| Docker image | Built and run before (as an earlier demo deployment); not yet built for the product hosting. The compose stack is written but not run |
-| Browser journeys | 15 Playwright tests (sign-up to export, accessibility checks in light and dark) pass against a local server |
-| Recipes and deployment configs | Templates; syntax-checked, not run on devices |
-| Chip/board what-ifs | Directional analytical what-ifs, not designs |
+| Engine, API, accounts, intake, twin, plans, exports | Tested: backend tests, browser journeys, accessibility checks and an acceptance script |
+| Predictions | Analytical, with stated assumptions. **Not validated on every board.** The measurements so far are CPU latencies on the development machine |
+| PostgreSQL | Migrations and a full journey tested on PostgreSQL 16 |
+| Local runs | Real ONNX Runtime CPU runs: latency and operator time, not power or temperature |
+| CUDA and TensorRT | Detected and gated; never run here (no NVIDIA GPU) |
+| Datasheet PDFs | Tested with generated PDFs; every value must be confirmed by a person |
+| OCR for scans | Written, untested |
+| Docker Compose stack | Written, not run |
+| Recipes and deployment files | Templates; syntax-checked, not run on devices |
+| Chip and board ideas | Directional what-ifs, not designs |
+| Terms, privacy and acceptable use | **Draft; needs professional legal review** |
+
+More: [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md) · [API](docs/api.md) · [Security](docs/security.md) · [Assumptions](docs/assumptions.md) · [For engineers](docs/for-engineers.md) · [Launch plan](docs/LAUNCH_PLAN.md)
+
+## Repository map
+
+| Path | What is in it |
+|---|---|
+| `backend/app/engine/` | Physics, search, advice and reports |
+| `backend/app/twin/` | Execution traces and memory timeline |
+| `backend/app/auth/`, `api/`, `services/`, `db/` | Accounts, API, orchestration and data |
+| `backend/app/providers/`, `execution/` | Storage, email, and isolated model runs |
+| `frontend/src/`, `frontend/e2e/` | React app and browser tests |
+| `agent/` | Device agent that measures on your own hardware |
+| `bench/` | Benchmark scripts for GPU hosts |
+| `scripts/`, `docs/` | Development tools and documentation |
+
+## Related
+
+**[The-Green-Computer-Nebius-Nvidia](https://github.com/tsharan17/The-Green-Computer-Nebius-Nvidia)** is the hackathon edition, where NVIDIA Nemotron explains the engine's results.
+
+## Tech stack
+
+Python · FastAPI · SQLAlchemy + Alembic · NumPy · ONNX Runtime · React · TypeScript · Vite · Playwright · Docker · Render · Neon PostgreSQL · Cloudflare R2
 
 ## Licence
 
-Apache-2.0. See [LICENSE](LICENSE).
+[Apache-2.0](LICENSE).
