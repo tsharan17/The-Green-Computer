@@ -29,7 +29,7 @@ We do not sell your data, show advertising, or use your content to train models.
 
 | Provider | What it does for us | What it receives |
 |---|---|---|
-| Render | Runs the application | Everything the application handles while serving your requests |
+| Google Cloud (Cloud Run, in the United States) | Runs the application | Everything the application handles while serving your requests |
 | Neon | Hosts the database, including your uploaded files and exports | The database contents listed above |
 | Razorpay (only if you choose to contribute) | Takes the optional ₹90 contribution | What you enter in Razorpay's own payment window (such as card, UPI or bank details, phone and email). That window is Razorpay's; those details do not reach our server |
 | Brevo | Sends confirmation and password-reset email from {{contact}} | Your email address and the message |

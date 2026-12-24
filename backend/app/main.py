@@ -47,8 +47,11 @@ log = logging.getLogger("green_computer")
 
 async def _retention_loop(app: FastAPI) -> None:
     hours = float(os.environ.get("GC_RETENTION_SWEEP_HOURS", "24"))
+    # Hosts that stop idle containers may never reach the first timer: sweep soon after each start instead.
+    wait = 5.0 if os.environ.get("GC_RETENTION_SWEEP_ON_START") == "1" else hours * 3600
     while hours > 0:
-        await asyncio.sleep(hours * 3600)
+        await asyncio.sleep(wait)
+        wait = hours * 3600
         try:
             await asyncio.to_thread(sweep_retention, app.state.session_factory, app.state.blobs)
         except Exception:  # noqa: BLE001 - a failed sweep is retried next time and must not stop the server

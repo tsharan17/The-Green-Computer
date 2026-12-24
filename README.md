@@ -9,7 +9,7 @@
 **A vendor-neutral platform for designing AI models and hardware together.**<br>
 Predict latency, memory, power, energy, heat, throttling, cost and carbon. Try changes. Verify. Export.
 
-[![Live](https://img.shields.io/badge/live-open%20the%20app-2ea44f?style=for-the-badge)](https://the-green-computer.onrender.com)
+[![Live](https://img.shields.io/badge/live-open%20the%20app-2ea44f?style=for-the-badge)](https://thegreencomputer.com)
 
 [![license: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 ![python: 3.11+](https://img.shields.io/badge/python-3.11%2B-3776ab?logo=python&logoColor=white)
@@ -70,7 +70,7 @@ second at 35 °C:
 
 ## Try it online
 
-Open **[the-green-computer.onrender.com](https://the-green-computer.onrender.com)**. It is free in early access. The first visit can take a minute while the free server wakes up.
+Open **[thegreencomputer.com](https://thegreencomputer.com)**. It is free in early access. The first visit can take a few seconds while the server wakes up.
 
 1. **Try an example:** six worked analyses, no account needed.
 2. **Create a free account** to analyse your own model and hardware.

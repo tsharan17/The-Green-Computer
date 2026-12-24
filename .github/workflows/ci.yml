@@ -77,5 +77,7 @@ jobs:
       - run: python -m pip install --upgrade pip
       - run: pip install -e "backend[postgres]" pip-audit
       - run: pip freeze --all --exclude-editable > "$RUNNER_TEMP/requirements.txt"
-      - run: pip-audit --strict --no-deps --disable-pip -r "$RUNNER_TEMP/requirements.txt"
+      # GHSA-rr9w-vmjp-9cg9 (Pillow, ImageMath divide): no fixed release as of 2026-12-24, and the app never
+      # calls ImageMath. Remove this exception once Pillow publishes a fix.
+      - run: pip-audit --strict --no-deps --disable-pip -r "$RUNNER_TEMP/requirements.txt" --ignore-vuln GHSA-rr9w-vmjp-9cg9
       - run: cd frontend && npm ci && npm audit --omit=dev --audit-level=high

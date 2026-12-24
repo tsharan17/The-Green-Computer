@@ -1,0 +1,27 @@
+# What "gcloud run deploy --source ." must not upload: only what the Dockerfile copies is needed.
+/*
+!/Dockerfile
+!/.dockerignore
+!/backend/
+!/bench/
+!/frontend/
+**/.env
+**/.env.*
+**/.venv/
+**/node_modules/
+**/__pycache__/
+**/.*_cache/
+**/*.db
+**/*.sqlite*
+**/*.log
+**/*.dump*
+**/*.egg-info/
+**/gc_data/
+backend/app/static/
+backend/tests/
+frontend/dist/
+frontend/test-results/
+frontend/playwright-report/
+bench/models/
+bench/variants/
+bench/*.json
