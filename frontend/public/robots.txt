@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://the-green-computer.onrender.com/sitemap.xml
+Sitemap: https://thegreencomputer.com/sitemap.xml

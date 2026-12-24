@@ -2,7 +2,7 @@ name: Green Computer check
 description: Fail a pull request when a project's setup is predicted to miss its requirements.
 inputs:
   url:
-    description: Server address, such as https://the-green-computer.onrender.com
+    description: Server address, such as https://thegreencomputer.com
     required: true
   project-id:
     description: The project to check

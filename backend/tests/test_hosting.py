@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+import time
 from datetime import UTC, datetime
 from urllib.parse import parse_qs, unquote, urlsplit
 
@@ -278,3 +279,39 @@ def test_sign_up_and_reset_still_work_when_mail_cannot_be_sent(tmp_path, monkeyp
         body = {"email": "mailless@example.com", "password": "a long enough passphrase", "accept_terms": True}
         assert c.post(f"{P}/auth/signup", json=body).status_code == 201
         assert c.post(f"{P}/auth/password/forgot", json={"email": "mailless@example.com"}).status_code == 202
+
+
+def test_emails_go_out_before_the_reply_where_the_cpu_stops_after_it(tmp_path, monkeypatch):
+    """Cloud Run gives a container no CPU once it has replied, so nothing may be left for afterwards."""
+    from app.api.v1 import auth as auth_routes
+
+    monkeypatch.setenv("GC_SEND_EMAIL_AFTER_REPLY", "0")
+    monkeypatch.setattr(auth_routes, "RESET_REPLY_SECONDS", 0.4)
+    monkeypatch.setattr("starlette.background.BackgroundTasks.add_task",
+                        lambda *a, **k: pytest.fail("left for after the reply"))  # fmt: skip
+    app = create_app(f"sqlite:///{tmp_path / 'e.db'}", data_dir=str(tmp_path / "d"))
+    with TestClient(app) as c:
+        c.headers["X-GC-CSRF"] = "1"
+        body = {"email": "owner@example.com", "password": "a long enough passphrase", "accept_terms": True}
+        assert c.post(f"{P}/auth/signup", json=body).status_code == 201
+        for who in ("owner@example.com", "nobody@example.com"):  # known or not, it takes as long
+            t = time.monotonic()
+            assert c.post(f"{P}/auth/password/forgot", json={"email": who}).status_code == 202
+            assert time.monotonic() - t >= 0.4
+        out = app.state.email_sender.outbox
+        assert out[-1].to == "owner@example.com" and "reset" in out[-1].subject.lower()
+        ws = c.post(f"{P}/workspaces", json={"name": "Team"}).json()
+        r = c.post(f"{P}/workspaces/current/members", json={"email": "ann@example.com", "role": "viewer"},
+                   headers={"X-GC-Workspace": str(ws["id"])})  # fmt: skip
+        assert r.status_code == 201, r.text
+        assert out[-1].to == "ann@example.com"
+
+
+def test_large_downloads_are_streamed(tmp_path):
+    """Cloud Run refuses a single reply over 32 MB; without a declared length it is sent in parts."""
+    with TestClient(create_app(f"sqlite:///{tmp_path / 's.db'}", data_dir=str(tmp_path / "d"))) as c:
+        c.headers["X-GC-CSRF"] = "1"
+        body = {"email": "owner@example.com", "password": "a long enough passphrase", "accept_terms": True}
+        assert c.post(f"{P}/auth/signup", json=body).status_code == 201
+        r = c.get(f"{P}/workspaces/current/export")
+        assert r.status_code == 200 and r.content[:2] == b"PK" and "content-length" not in r.headers

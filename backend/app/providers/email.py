@@ -17,12 +17,14 @@ import os
 import smtplib
 import ssl
 import threading
+import time
 from collections import deque
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from email.message import EmailMessage
 from email.utils import parseaddr
-from typing import Protocol
+from typing import Any, Protocol
 
 import httpx
 
@@ -109,6 +111,21 @@ class GuardedEmailSender:
         except Exception as e:  # noqa: BLE001 - any delivery failure is reported the same way
             log.error("email not delivered via %s to a %s address: %s: %s", self.name,
                       to.rpartition("@")[2] or "?", type(e).__name__, e)  # fmt: skip
+
+
+def send_after_reply() -> bool:
+    """Whether work left for after the response still runs. Hosts that stop the CPU once a reply is sent
+    (Cloud Run with request-based billing) need GC_SEND_EMAIL_AFTER_REPLY=0, or the email may never go."""
+    return (os.environ.get("GC_SEND_EMAIL_AFTER_REPLY") or "1").strip().lower() not in ("0", "false", "no", "off")
+
+
+def send_within(seconds: float, send: Callable[[], Any] | None) -> None:
+    """Send now, always taking `seconds`: with nothing to send, or a slow mail service, the wait is the
+    same, so the reply's timing does not show whether an account exists."""
+    end = time.monotonic() + seconds
+    if send is not None:
+        threading.Thread(target=send, daemon=True).start()
+    time.sleep(max(end - time.monotonic(), 0.0))
 
 
 def make_email_sender() -> EmailSender:

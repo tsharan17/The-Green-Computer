@@ -66,9 +66,9 @@ You agree to follow the Acceptable Use Policy. We may suspend an account that br
 
 ## 8. Price, availability and limits
 
-The service is currently free. It runs on free hosting tiers and is provided as it is, without a
+The service is currently free. It is provided as it is, without a
 promise that it will always be available, fast or free of errors. Usage limits (for example rate
-limits and a 50 MB upload limit) keep it fair and may change. If we ever introduce paid plans, we
+limits and a 30 MB upload limit) keep it fair and may change. If we ever introduce paid plans, we
 will tell you first and nothing you have will be charged without your agreement.
 
 **Optional contributions.** You may choose to "buy me a coffee": a one-off ₹90 payment taken by

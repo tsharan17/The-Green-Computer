@@ -2,11 +2,13 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from datetime import UTC, datetime, timedelta
+from functools import partial
 from typing import Any, Literal
 
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request
-from fastapi.responses import Response
+from fastapi.responses import Response, StreamingResponse
 from pydantic import BaseModel, Field
 from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
@@ -15,10 +17,17 @@ from app.auth import service as auth
 from app.auth.deps import Ctx, get_db, require_ctx, require_verified, require_writer
 from app.config import get_settings
 from app.db.models import ArtifactRow, InvitationRow, MembershipRow, UserRow, WorkspaceRow
+from app.providers.email import send_after_reply
 from app.security import LIMITER, _int_env, attachment, max_workspaces_per_user
 from app.services import audit, intake
 
 router = APIRouter(tags=["workspace"])
+
+
+def _in_parts(data: bytes, size: int = 1024 * 1024) -> Iterator[bytes]:
+    """Large files go out in parts: Cloud Run refuses a single reply over 32 MB but not a streamed one."""
+    for i in range(0, len(data), size):
+        yield data[i : i + size]
 
 
 def _owner(ctx: Ctx) -> None:
@@ -118,12 +127,16 @@ def add_member(body: MemberIn, request: Request, background: BackgroundTasks, ct
     audit.audit(db, "workspace.member_invited", workspace_id=ctx.workspace_id, user_id=ctx.user_id,
                 target_type="invitation", target_id=row.id, detail={"role": body.role}, ip=ctx.ip)  # fmt: skip
     url = get_settings().public_url
-    background.add_task(
+    send = partial(
         request.app.state.email_sender.send, email, "You have been invited to a team on The Green Computer",
         f"{ctx.user.email} invited you to the workspace \"{ws.name if ws else ''}\" as {body.role}.\n\n"
         f"Sign in or create an account with this address to accept or decline:\n{url}/#/account\n\n"
         f"The invitation lasts {INVITE_DAYS} days. If you do not know this person, ignore this email.",
     )  # fmt: skip
+    if send_after_reply():
+        background.add_task(send)
+    else:
+        send()
     return {"invited": True, "id": row.id, "email": email, "role": body.role}
 
 
@@ -229,7 +242,7 @@ def download_artifact(artifact_id: int, request: Request, ctx: Ctx = Depends(req
     if row is None or row.blob_key is None:
         raise HTTPException(404, "file not found (refused uploads are not stored)")
     data = request.app.state.blobs.get(row.blob_key)
-    return Response(data, media_type="application/octet-stream", headers={
+    return StreamingResponse(_in_parts(data), media_type="application/octet-stream", headers={
         "Content-Disposition": attachment(row.filename),
         "X-Content-Type-Options": "nosniff"})  # fmt: skip
 
@@ -309,5 +322,5 @@ def export_workspace(request: Request, ctx: Ctx = Depends(require_ctx), db: Sess
     _owner(ctx)
     data, _ = wd.export_workspace(db, request.app.state.blobs, ctx.workspace_id, ctx.user_id)
     stamp = datetime.now(UTC).strftime("%Y%m%d-%H%M")
-    return Response(data, media_type="application/zip",
-                    headers={"Content-Disposition": f'attachment; filename="workspace-{ctx.workspace_id}-{stamp}.zip"'})  # fmt: skip
+    return StreamingResponse(_in_parts(data), media_type="application/zip",
+                             headers={"Content-Disposition": f'attachment; filename="workspace-{ctx.workspace_id}-{stamp}.zip"'})  # fmt: skip

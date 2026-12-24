@@ -145,6 +145,46 @@ Memory, measured on the development machine (Windows working set, one user): abo
 start-up, about 145 MB after analyses, about 225 MB after drawing figures and exporting a PDF
 (matplotlib loads on first use). Treat these as rough; measure on the host.
 
+## Google Cloud Run
+
+`deploy/cloudrun/` holds the settings (`env.yaml`, nothing secret) and the deploy script. **Status:
+live at https://thegreencomputer.com since 2026-12-24.** The database stays on Neon and
+email on Brevo, so accounts and projects do not move.
+
+What differs from Render, and how it is handled:
+
+| On Cloud Run | Handling |
+|---|---|
+| The CPU stops once a reply is sent | `GC_SEND_EMAIL_AFTER_REPLY=0`: emails go out before the reply |
+| Idle containers stop, so a daily timer may never fire | `GC_RETENTION_SWEEP_ON_START=1` |
+| Requests over 32 MB are refused | `GC_MAX_UPLOAD_MB=30`; large downloads are streamed |
+| Nothing overwrites `CF-Connecting-IP` | `GC_CLIENT_IP_HEADER` stays unset; the last `X-Forwarded-For` entry is used |
+| Several copies could run | `--max-instances 1`: confirmed custom devices are held in one copy's memory |
+
+First-time setup, in a project used for nothing else:
+1. Create the project, link billing, add a budget alert, and enable the Run, Cloud Build, Artifact
+   Registry and Secret Manager services.
+2. Create the service account `gc-run`. Give it Secret Manager Secret Accessor and nothing more.
+3. Add these to Secret Manager: `GC_DB_URL`, `GC_SECRET_KEY`, `GC_AGENT_SIGNING_SECRET`,
+   `GC_BREVO_API_KEY`, `GC_ADMIN_TOKEN`, `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` and
+   `RAZORPAY_WEBHOOK_SECRET`. **Copy the values from the current host.** New values for the first
+   three would lose the data, break two-step sign-in, or break paired devices.
+4. Run `deploy\cloudrun\deploy.ps1 -Project <project>`.
+5. Check `/api/v1/ready`, then sign-up, a password reset email, an analysis and an export.
+
+The region is `us-east4` (Virginia) because it is near the Neon database in Ohio, and because Cloud
+Run's own domain mapping works there. Google calls domain mapping a preview and does not recommend it
+for production; the recommended route is a load balancer, which has a monthly charge.
+
+Moving visitors over:
+1. Map the domain, add the DNS records in Cloudflare as "DNS only", and wait for the certificate.
+2. Deploy again with `-PublicUrl https://<domain>`, and update the address in `frontend/index.html`,
+   `robots.txt`, `sitemap.xml` and `.github/actions/green-check/action.yml`.
+3. Name Google Cloud instead of Render in `backend/app/legal/privacy.md`, and correct the 50 MB upload
+   limit in `terms.md`.
+4. Point the Razorpay webhook and the uptime monitor at the new address.
+5. Keep Render running until links and paired devices no longer use its address.
+
 ## Configuration reference
 
 Every setting is an environment variable listed with comments in `.env.example`. Hosting adds

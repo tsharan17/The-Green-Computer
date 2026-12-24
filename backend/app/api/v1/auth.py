@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from functools import partial
 from typing import Any, Literal
 
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request, Response
@@ -16,11 +17,14 @@ from app.auth.deps import COOKIE, CSRF_HEADER, Ctx, get_db, require_ctx, require
 from app.config import get_settings
 from app.db import repository as repo
 from app.db.models import TermsAcceptanceRow, UserRow
+from app.providers.email import send_after_reply, send_within
 from app.security import LIMITER, _int_env, client_ip, demo_mode
 from app.services import audit
 from app.services.seed import example_spec
 
 router = APIRouter(prefix="/auth", tags=["auth"])
+
+RESET_REPLY_SECONDS = 3.0  # how long every reset request takes when its email is sent before the reply
 
 
 def _csrf(request: Request) -> None:
@@ -308,8 +312,13 @@ def forgot(body: ForgotIn, request: Request, background: BackgroundTasks,
     # account exists, so it reveals nothing.
     _limit(request, "forgot-email", body.email.strip().lower()[:320], 5, 3600.0)
     s = get_settings()
+    to_send: list[Any] = []
     token = auth.request_reset(db, body.email, request.app.state.email_sender, s.public_url,
-                               defer=background.add_task)  # fmt: skip
+                               defer=lambda send, *a: to_send.append(partial(send, *a)))  # fmt: skip
+    if not send_after_reply():
+        send_within(RESET_REPLY_SECONDS, to_send[0] if to_send else None)
+    elif to_send:
+        background.add_task(to_send[0])
     out: dict[str, Any] = {
         "sent": True,
         "message": "If an account exists for that address, a reset link has been sent.",

@@ -25,7 +25,7 @@ Also in the repo: the app's built-in library models (`yolov8n/s/m`, `resnet-50`,
 ## Setup (once)
 
 1. Start the app: double-click `Start The Green Computer.bat`, or `scripts/dev.ps1`. It opens
-   http://localhost:8000. Or use the hosted beta: https://the-green-computer.onrender.com
+   http://localhost:8000. Or use the hosted beta: https://thegreencomputer.com
 2. Create an account. (Optional: `python scripts/demo_data.py` fills a demo account with three
    analysed projects, a saved plan, exports and a local run, if you want results ready beforehand.)
 
