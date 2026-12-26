@@ -74,6 +74,9 @@ benchmark scripts.
 
 ## 7. API and services (`api/v1/`, `services/`)
 
+`mcp_server.py` serves the same engine to AI assistants at `/mcp`, read only and from built-in data only
+(see `docs/mcp.md`).
+
 Routers under `/api/v1`, additive only: `auth`, `workspace`, `routes` (projects, pipeline,
 recommendations), `intake`, `files`, `hardware`, `estimate`, `physics`, `twin`, `system_graph`,
 `plans`, `executions`, `measurements`, `remote`, `export`, `workflow`, `guide`, `try_example`,
