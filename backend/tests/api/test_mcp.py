@@ -66,6 +66,9 @@ def test_every_tool_is_listed_as_read_only_with_a_title(client):
     }  # fmt: skip
     for t in tools:
         assert t["title"] and t["description"]
+        # Claude's directory rule: a description says what the tool does and gives no instructions about other tools.
+        words = json.dumps([t["description"], t["inputSchema"]])
+        assert not [o["name"] for o in tools if o["name"] in words], t["name"]
         assert t["annotations"]["readOnlyHint"] is True and t["annotations"]["destructiveHint"] is False
 
 
@@ -118,7 +121,11 @@ def test_comparison_says_which_device_falls_short(client):
     r = ok(client, "compare_devices", model_id="yolov8n", device_ids=["jetson-orin-nano", "esp32-s3"])
     good, bad = r["devices"]
     assert good["meets_limits"] and not bad["meets_limits"] and bad["problems"]
-    assert r["lowest_predicted_energy"] == "jetson-orin-nano"
+    assert r["lowest_energy_that_meets_limits"] == "jetson-orin-nano" and r["lower_energy_but_uncertain"] == []
+    # A device that uses less energy but may miss a limit is named too, not silently passed over.
+    r = ok(client, "compare_devices", model_id="yolov8n", device_ids=["raspberry-pi-5", "hailo-8", "jetson-orin-nano"])
+    assert r["lowest_energy_that_meets_limits"] == "jetson-orin-nano"
+    assert r["lower_energy_but_uncertain"] == ["hailo-8", "raspberry-pi-5"]
     assert "at least two different" in fails(client, "compare_devices", model_id="yolov8n", device_ids=["hailo-8", "hailo-8"])
 
 

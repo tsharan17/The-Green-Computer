@@ -61,15 +61,15 @@ BASIS = (
 )
 INSTRUCTIONS = (
     "Predicts how an AI model would run on a hardware device: speed, memory, power, temperature, running cost "
-    "and carbon. Device and model ids come from search_hardware and list_models. Every figure is a prediction "
+    "and carbon. Device and model ids are the ones in the library's hardware and model lists. Every figure is a prediction "
     "with a low to high range, not a measurement."
 )
 READ_ONLY = ToolAnnotations(read_only_hint=True, destructive_hint=False, idempotent_hint=True, open_world_hint=False)
 
 Precision = Literal["fp32", "fp16", "int8"]
 Kind = Literal["edge_soc", "datacenter_gpu", "sbc", "accelerator", "mcu", "fpga", "laptop_soc"]
-ModelId = Annotated[str, Field(max_length=120, description="Model id from list_models, e.g. yolov8n")]
-DeviceId = Annotated[str, Field(max_length=120, description="Device id from search_hardware, e.g. jetson-orin-nano")]
+ModelId = Annotated[str, Field(max_length=120, description="Id of a model in the library, e.g. yolov8n")]
+DeviceId = Annotated[str, Field(max_length=120, description="Id of a device in the library, e.g. jetson-orin-nano")]
 Fps = Annotated[float, Field(gt=0, le=1e6, allow_inf_nan=False, description="Inputs (such as video frames) to process each second")]
 Ambient = Annotated[float, Field(ge=-60, le=125, allow_inf_nan=False, description="Air temperature around the device in °C")]
 MaxPower = Annotated[float | None, Field(gt=0, le=1e6, allow_inf_nan=False, description="Highest acceptable average power in watts")]
@@ -78,7 +78,7 @@ MaxMemory = Annotated[float | None, Field(gt=0, le=1e6, allow_inf_nan=False, des
 MinAccuracy = Annotated[float, Field(gt=0, le=1, description="Share of the model's original accuracy that must be kept (0.9 = 90%)")]
 CurrentPrecision = Annotated[Precision | None, Field(description="Number format used today. Default: the device's most precise supported format")]
 CurrentBatch = Annotated[int, Field(ge=1, le=1024, description="Inputs processed together today")]
-CurrentMode = Annotated[str | None, Field(max_length=120, description="Power mode id from search_hardware. Default: the highest power mode")]
+CurrentMode = Annotated[str | None, Field(max_length=120, description="Id of one of the device's power modes, e.g. 7W. Default: the highest power mode")]
 
 
 # --- shaping results ------------------------------------------------------------------------
@@ -246,7 +246,7 @@ def search_hardware(
     max_power_w: Annotated[float | None, Field(gt=0, allow_inf_nan=False, description="Only devices with a power mode at or below this many watts")] = None,
     min_memory_gb: Annotated[float | None, Field(ge=0, allow_inf_nan=False, description="Only devices with at least this much memory in GB")] = None,
 ) -> dict[str, Any]:
-    """List the hardware devices in the library (edge boards, microcontrollers, FPGAs, laptop chips, data-centre GPUs), with memory, number formats and power modes. Use it to find a device_id."""
+    """List the hardware devices in the library (edge boards, microcontrollers, FPGAs, laptop chips, data-centre GPUs), with memory, number formats and power modes. Each device's id is included."""
     words = query.lower().replace("-", " ").split()
     found = []
     for d in sorted(_devices().values(), key=lambda d: d.name):
@@ -266,7 +266,7 @@ def search_hardware(
 
 
 def list_models() -> dict[str, Any]:
-    """List the AI models in the library (image classification, object detection, small audio and sensor models), with size and work per input. Use it to find a model_id. For language models use estimate_llm."""
+    """List the AI models in the library (image classification, object detection, small audio and sensor models), with each model's id, size and work per input. Language models are not in this list."""
     return {"models": [
         {"id": m.id, "name": m.name, "task": m.task, "input": m.input_desc, "parameters_million": m.params_m,
          "gflops_per_input": m.gflops}
@@ -316,7 +316,7 @@ def analyse_deployment(
 def compare_devices(
     ctx: Context,
     model_id: ModelId,
-    device_ids: Annotated[list[Annotated[str, Field(max_length=120)]], Field(min_length=2, max_length=MAX_COMPARED, description="Two to five device ids from search_hardware")],
+    device_ids: Annotated[list[Annotated[str, Field(max_length=120)]], Field(min_length=2, max_length=MAX_COMPARED, description="Two to five ids of devices in the library")],
     fps: Fps = 30.0,
     ambient_c: Ambient = 25.0,
     max_power_w: MaxPower = None,
@@ -341,8 +341,12 @@ def compare_devices(
             "problems": [c["requirement"] for c in _checks(shown, spec) if c["result"] != "pass"],
         })  # fmt: skip
     ok = [r for r in rows if r["meets_limits"]]
-    lowest = min(ok, key=lambda r: r["metrics"]["energy_per_input"]["value"])["device"]["id"] if ok else None
-    return {"model": {"id": model.id, "name": model.name}, "devices": rows, "lowest_predicted_energy": lowest,
+    # Only a device that clearly meets the limits is named, so say which others would use less energy but might not.
+    energy = lambda r: r["metrics"]["energy_per_input"]["value"]  # noqa: E731
+    lowest = min(ok, key=energy) if ok else None
+    unsure = sorted((r for r in rows if not r["meets_limits"] and r["outcome"] == "uncertain"), key=energy)
+    return {"model": {"id": model.id, "name": model.name}, "devices": rows, "lowest_energy_that_meets_limits": lowest["device"]["id"] if lowest else None,
+            "lower_energy_but_uncertain": [r["device"]["id"] for r in unsure if lowest is None or energy(r) < energy(lowest)],
             "assumptions": {"inputs_per_second": fps, "ambient_c": ambient_c, "min_accuracy": min_accuracy},
             "basis": BASIS + " Ranges that overlap do not show a clear winner. Purchase price is not included."}  # fmt: skip
 

@@ -1,2 +1,5 @@
-# Auto detect text files and perform LF normalization
-* text=auto
+# Text files are stored and checked out with LF everywhere. Claude's plugin directory needs a fixed line
+# ending, so that what people install is exactly what was validated.
+* text=auto eol=lf
+*.bat -text
+*.cmd -text

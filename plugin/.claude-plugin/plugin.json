@@ -1,7 +1,7 @@
 {
   "name": "the-green-computer",
   "displayName": "The Green Computer",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Predict whether an AI model will run on a hardware device: speed, memory, power, temperature, running cost and carbon, each with a low to high range. Compare devices, check requirements and see what to change.",
   "author": { "name": "T Sharan", "url": "https://thegreencomputer.com" },
   "homepage": "https://thegreencomputer.com",

@@ -39,7 +39,8 @@ Say so. You may offer the closest one that is, but name it as a stand-in and say
 - `uncertain`: the range crosses a limit. This is not a yes. Name the limit.
 - `infeasible`, or `no`: even the best case misses a limit.
 - `current` is the setup as described. `recommended` is the lowest-energy setup found that meets the limits, so it may be slower than `current` on purpose.
-- When ranges for two devices overlap, there is no clear winner on that measure. `lowest_predicted_energy` is about energy only.
+- When ranges for two devices overlap, there is no clear winner on that measure.
+- `lowest_energy_that_meets_limits` is about energy only, and names only a device that clearly meets every limit. `lower_energy_but_uncertain` lists devices predicted to use less energy that may miss a limit. Mention them and the limit in doubt.
 
 ## Explain it
 
