@@ -55,7 +55,7 @@ export const BETA_TEXT: string[] = [
   "We're opening the platform to developers, researchers and engineering enthusiasts to explore its capabilities, " +
     "experiment with its features and help us improve the experience.",
   "During this phase, some features, predictions and workflows may evolve as we continue testing and refining the platform.",
-  "Your feedback is valuable to us. If you find Green Computer useful, consider supporting its development with a coffee.",
+  "Your feedback is valuable to us.",
 ];
 export const DISCLAIMER =
   "Results and performance estimates are generated using computational models and available hardware specifications. " +

@@ -109,5 +109,5 @@ constraints, explore, account, try-it); `twin/` holds the analysis views (memory
 energy, timeline, system map) with hand-built SVG charts in `twin/chart.tsx` and 3D views in
 `twin/board3d` and `twin/map3d`. Gates: pytest, ruff and mypy; `npm run typecheck`, lint and build;
 Playwright end-to-end tests with axe accessibility checks. Delivery: one Docker image served by
-FastAPI (UI built into `app/static`), deployed on Render with Neon Postgres and Brevo email
-(`render.yaml`); configuration only through environment variables listed in `.env.example`.
+FastAPI (UI built into `app/static`), deployed on Google Cloud Run with Neon Postgres and Brevo
+email (`deploy/cloudrun/`); configuration only through environment variables listed in `.env.example`.
