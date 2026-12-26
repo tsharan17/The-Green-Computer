@@ -44,3 +44,10 @@ def test_the_skill_describes_outcomes_and_defaults_as_they_are():
     assert tools["analyse_deployment"]["fps"]["default"] == 30 and "30 inputs per second" in SKILL
     assert tools["analyse_deployment"]["price_per_kwh"]["default"] == 0.15 and "0.15 per kWh" in SKILL
     assert "int4" not in tools["estimate_llm"]["precision"]["enum"] and "no 4-bit option" in SKILL
+
+
+def test_line_endings_are_fixed_as_the_directory_requires():
+    rules = [ln.split() for ln in (ROOT / ".gitattributes").read_text(encoding="utf-8").splitlines() if ln and not ln.startswith("#")]
+    for _, *attrs in rules:
+        assert attrs == ["-text"] or "eol=lf" in attrs
+        assert not {a.split("=")[0] for a in attrs} & {"filter", "export-ignore", "export-subst", "ident", "working-tree-encoding"}
