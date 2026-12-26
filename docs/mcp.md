@@ -21,7 +21,9 @@ says so. Models and devices are the built-in ones only.
 
 ## Try it
 
-- **Claude**: Customise > Connectors > Add custom connector, paste the address, sign-in method "No sign-in".
+The public guide is on the site at `/#/connect`.
+
+- **Claude**: Customize > Connectors > Add > Add custom connector, paste the address, sign-in method "No sign-in".
 - **Claude Code**: `claude mcp add --transport http green-computer https://thegreencomputer.com/mcp`
 - **On your own computer**: start the app and use `http://localhost:8000/mcp` with a local client such as
   Claude Code. Claude on the web cannot reach your computer.

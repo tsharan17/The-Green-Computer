@@ -16,6 +16,7 @@ from __future__ import annotations
 import hashlib
 import io
 import json
+import time
 import zipfile
 from datetime import UTC, datetime, timedelta
 from typing import Any
@@ -35,6 +36,7 @@ from app.db.models import (
     MembershipRow,
     PasswordResetRow,
     ProjectRow,
+    RateLimitRow,
     RemoteJobRow,
     SessionRow,
     SystemGraphRow,
@@ -145,9 +147,13 @@ def apply_retention(db: Session, blobs: BlobStore, ws: int, user: int | None, dr
 
 
 def sweep_retention(session_factory: Any, blobs: BlobStore) -> int:
-    """Apply every workspace's own rules. A workspace with no rules keeps everything."""
+    """Apply every workspace's own rules. A workspace with no rules keeps everything.
+
+    Also clears old request counts, which hold IP addresses: no limit looks back further than a day."""
     done = 0
     with session_factory() as db:
+        db.execute(delete(RateLimitRow).where(RateLimitRow.window_start < int(time.time()) - 2 * 86400))
+        db.commit()
         for ws in list(db.scalars(select(WorkspaceRow.id))):
             if any(get_retention(db, ws).values()):
                 apply_retention(db, blobs, ws, None, dry_run=False)

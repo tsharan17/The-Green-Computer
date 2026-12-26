@@ -94,3 +94,9 @@
 .impact .tbl .block { display: block; font-weight: 400; }
 .impact .tbl .num { text-align: right; }
 .impact-sources li { margin-bottom: 4px; }
+
+/* Use it with an AI assistant: text to copy. */
+.copy-box { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 8px 0 12px; }
+.copy-box code { font-size: 14px; padding: 9px 12px; border: 1px solid var(--line); background: var(--panel); overflow-wrap: anywhere; min-width: 0; }
+.copy-box span { color: var(--muted); font-size: 14px; }
+.connect .pub-card h3 { margin-top: 0; }
