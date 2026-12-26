@@ -103,3 +103,19 @@ def test_only_owners_manage_data_and_deletion_is_verified(app):
         v = out["verification"]
         assert out["deleted"] and v["ok"] and v["rows_left"] == {} and v["file_folders_left"] == []
         assert {"projects", "artifacts", "remote_jobs", "users", "email_verifications"} <= set(v["checked_tables"])
+
+
+def test_the_sweep_clears_old_request_counts_and_keeps_current_ones(app):
+    import time
+
+    from app.db.models import RateLimitRow
+    from app.services.workspace_data import sweep_retention
+
+    now = int(time.time())
+    with AuthedClient(app), app.state.session_factory() as db:
+        db.add_all([RateLimitRow(key="mcp:203.0.113.9|60", window_start=now - 3 * 86400, count=4),
+                    RateLimitRow(key="mcp:203.0.113.9|60", window_start=now - 60, count=2)])  # fmt: skip
+        db.commit()
+        sweep_retention(app.state.session_factory, app.state.blobs)
+        left = db.scalars(sa.select(RateLimitRow.window_start).where(RateLimitRow.key == "mcp:203.0.113.9|60")).all()
+    assert left == [now - 60]

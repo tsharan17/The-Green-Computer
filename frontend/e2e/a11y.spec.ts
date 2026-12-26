@@ -27,6 +27,9 @@ for (const scheme of ["light", "dark"] as const) {
     await page.goto("/#/legal/privacy");
     await expect(page.getByRole("heading", { name: "Privacy Policy", level: 1 })).toBeVisible();
     await scan("privacy policy");
+    await page.goto("/#/connect");
+    await expect(page.getByRole("heading", { name: "Use it with your AI assistant" })).toBeVisible();
+    await scan("connect an assistant");
     await page.goto("/#/signup");
     await page.getByLabel("Email").fill(`a11y-${scheme}-${Date.now()}@example.com`);
     await page.getByLabel("Password").fill("an accessibility test passphrase");

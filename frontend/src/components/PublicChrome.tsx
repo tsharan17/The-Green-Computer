@@ -52,6 +52,7 @@ export default function PublicChrome({ children, signedIn = false, className = "
           <a href="#/try">Try an example</a>
           <a href="#/impact">Global impact</a>
           <a href="#/llm">Language models</a>
+          <a href="#/connect">Use with AI</a>
           <CoffeeNavItem />
           <InstallButton />
           {signedIn ? (

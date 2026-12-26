@@ -14,7 +14,7 @@ const cards = (items: [string, string][]) =>
 export function landingHtml(): string {
   return `<div class="gc-static pub pub-glass">
 <header class="pub-head"><a class="pub-brand" href="/"><strong>${esc(C.SITE_NAME)}</strong></a>
-<nav class="pub-nav" aria-label="Site"><a href="#/try">Try an example</a> <a href="#/impact">Global impact</a> <a href="#/llm">Language models</a> <a href="#/signin">Sign in</a> <a class="btn-link primary" href="#/signup">${esc(C.CTA_SIGNUP)}</a></nav></header>
+<nav class="pub-nav" aria-label="Site"><a href="#/try">Try an example</a> <a href="#/impact">Global impact</a> <a href="#/llm">Language models</a> <a href="#/connect">Use with AI</a> <a href="#/signin">Sign in</a> <a class="btn-link primary" href="#/signup">${esc(C.CTA_SIGNUP)}</a></nav></header>
 <main class="pub-main">
 <section class="gl-hero" aria-labelledby="s-hero-title"><div>
 <p class="gl-kicker">${esc(C.KICKER)}</p>
