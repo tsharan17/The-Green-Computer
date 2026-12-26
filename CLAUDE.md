@@ -15,6 +15,7 @@ Product map (hand-drawn, image-only PDF): `docs/original-system-map.pdf.pdf`.
 - `backend/app/providers/` interfaces: execution backends, blob store, email.
 - `backend/app/auth/` accounts, sessions, workspaces, access checks.
 - `backend/app/mcp_server.py` read-only MCP server at `/mcp` for AI assistants (`docs/mcp.md`).
+- `plugin/` Claude plugin: the `/mcp` address and a skill (`docs/mcp.md`).
 - `backend/app/api/v1/` FastAPI routers. `services/` orchestrates engine + DB. `db/` models + repo.
 - `backend/app/migrations/` Alembic. Never edit an applied revision; add a new one.
 - `backend/app/execution/` isolated worker (benchmark, quantise, compare) started as a subprocess.

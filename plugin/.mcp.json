@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "green-computer": {
+      "type": "http",
+      "url": "https://thegreencomputer.com/mcp"
+    }
+  }
+}

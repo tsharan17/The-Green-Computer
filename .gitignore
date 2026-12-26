@@ -19,3 +19,6 @@ frontend/playwright-report/
 
 # Filled-in Cloud Run deploy settings (database password, API key)
 .env.cloudrun
+
+# Marketing videos live outside the repository: they are over 1 GB
+/marketing/

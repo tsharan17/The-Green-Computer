@@ -30,6 +30,16 @@ The public guide is on the site at `/#/connect`.
 
 Example: "Can YOLOv8n run at 30 frames per second under 10 W on a Jetson Orin Nano? What should I change?"
 
+## Claude plugin
+
+`plugin/` holds the Claude plugin: this server's address plus a skill that helps Claude choose a tool, pass
+the limits and explain ranges honestly. It runs no code. Check it with `claude plugin validate ./plugin` and
+try it with `claude --plugin-dir ./plugin`. `backend/tests/test_plugin.py` keeps it in step with the server.
+
+`.claude-plugin/marketplace.json` at the repository root lets people install it from this repository. To list
+it in Claude's directory, submit this repository with the plugin path `plugin`. The directory refuses
+repositories over 50 MiB, so keep large media out. Raise `version` in `plugin.json` with every release.
+
 ## Privacy and safety
 
 - It cannot reach accounts, projects, uploads, measurements or any workspace's own devices.
