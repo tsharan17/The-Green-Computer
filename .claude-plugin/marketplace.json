@@ -1,0 +1,12 @@
+{
+  "name": "green-computer-plugins",
+  "description": "The Green Computer's plugin for Claude",
+  "owner": { "name": "T Sharan", "url": "https://thegreencomputer.com" },
+  "plugins": [
+    {
+      "name": "the-green-computer",
+      "source": "./plugin",
+      "description": "Predict whether an AI model will run on a hardware device, compare devices and see what to change."
+    }
+  ]
+}

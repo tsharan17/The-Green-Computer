@@ -1,0 +1,16 @@
+{
+  "name": "the-green-computer",
+  "displayName": "The Green Computer",
+  "version": "0.1.0",
+  "description": "Predict whether an AI model will run on a hardware device: speed, memory, power, temperature, running cost and carbon, each with a low to high range. Compare devices, check requirements and see what to change.",
+  "author": { "name": "T Sharan", "url": "https://thegreencomputer.com" },
+  "homepage": "https://thegreencomputer.com",
+  "repository": "https://github.com/tsharan17/The-Green-Computer",
+  "license": "Apache-2.0",
+  "keywords": ["edge-ai", "hardware", "inference", "energy", "jetson", "microcontroller"],
+  "icon": "./icon.png",
+  "documentationUrl": "https://thegreencomputer.com/#/connect",
+  "supportUrl": "https://github.com/tsharan17/The-Green-Computer/issues",
+  "privacyPolicyUrl": "https://thegreencomputer.com/#/legal/privacy",
+  "termsOfServiceUrl": "https://thegreencomputer.com/#/legal/terms"
+}
