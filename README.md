@@ -176,7 +176,7 @@ scripts/dev.sh           # macOS / Linux / Git Bash
 
 With PostgreSQL: `docker compose up --build`. Settings are environment variables, all listed in `.env.example`. Never commit `.env`.
 
-To host your own copy on Render, Neon and Cloudflare R2, or on one machine, see [docs/deploy.md](docs/deploy.md).
+To host your own copy on Google Cloud Run and Neon, or on one machine, see [docs/deploy.md](docs/deploy.md).
 
 </details>
 
@@ -228,7 +228,7 @@ More: [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md) · [API](docs/api.md)
 
 ## Tech stack
 
-Python · FastAPI · SQLAlchemy + Alembic · NumPy · ONNX Runtime · React · TypeScript · Vite · Playwright · Docker · Render · Neon PostgreSQL · Cloudflare R2
+Python · FastAPI · SQLAlchemy + Alembic · NumPy · ONNX Runtime · React · TypeScript · Vite · Playwright · Docker · Google Cloud Run · Neon PostgreSQL
 
 ## Licence
 
