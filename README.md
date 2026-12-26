@@ -207,7 +207,7 @@ On Windows use `.venv/Scripts/python`. On 22 Dec 2026 the backend suite gave **3
 | Chip and board ideas | Directional what-ifs, not designs |
 | Terms, privacy and acceptable use | **Draft; needs professional legal review** |
 
-More: [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md) · [API](docs/api.md) · [Security](docs/security.md) · [Assumptions](docs/assumptions.md) · [For engineers](docs/for-engineers.md) · [Launch plan](docs/LAUNCH_PLAN.md)
+More: [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md) · [API](docs/api.md) · [MCP server](docs/mcp.md) · [Security](docs/security.md) · [Assumptions](docs/assumptions.md) · [For engineers](docs/for-engineers.md) · [Launch plan](docs/LAUNCH_PLAN.md)
 
 ## Repository map
 

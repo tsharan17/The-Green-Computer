@@ -9,6 +9,7 @@ from pathlib import Path
 from fastapi import FastAPI, Request
 from fastapi.responses import HTMLResponse, Response
 from fastapi.staticfiles import StaticFiles
+from starlette.routing import Route
 
 from app import __version__
 from app.api.v1.auth import router as auth_router
@@ -35,6 +36,8 @@ from app.config import get_settings
 from app.db import models  # noqa: F401  (register tables)
 from app.db.migrate import current_revision, head_revision, upgrade
 from app.db.session import make_engine, make_session_factory
+from app.mcp_server import PATH as MCP_PATH
+from app.mcp_server import McpEndpoint
 from app.providers.email import make_email_sender
 from app.providers.storage import default_data_dir, make_blob_store
 from app.security import BodyLimit, IdBounds, OriginCheck, SecurityHeaders
@@ -66,6 +69,7 @@ def create_app(db_url: str | None = None, data_dir: str | None = None) -> FastAP
     url = db_url or settings.db_url
     engine = make_engine(url)
     session_factory = make_session_factory(engine)
+    mcp = McpEndpoint()
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
@@ -81,7 +85,8 @@ def create_app(db_url: str | None = None, data_dir: str | None = None) -> FastAP
             measurement_service.replay_committed(db)
             execution_service.recover_stale(db)
         sweeper = asyncio.create_task(_retention_loop(app))
-        yield
+        async with mcp.running(settings):
+            yield
         sweeper.cancel()
 
     # Interactive API docs and the OpenAPI schema list every route. Off in production unless the
@@ -134,6 +139,10 @@ def create_app(db_url: str | None = None, data_dir: str | None = None) -> FastAP
               executions_router, guide_router, system_graph_router, physics_router, remote_router, ops_router,
               workflow_router, try_router, estimate_router, support_router):  # fmt: skip
         app.include_router(r, prefix=settings.api_prefix)
+
+    # For AI assistants (Model Context Protocol). GC_MCP=0 turns it off.
+    if _flag("GC_MCP", True):
+        app.router.routes.append(Route(MCP_PATH, endpoint=mcp))
 
     if STATIC_DIR.is_dir():
         app.mount("/", StaticFiles(directory=STATIC_DIR, html=True), name="ui")
