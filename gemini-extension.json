@@ -1,0 +1,10 @@
+{
+  "name": "the-green-computer",
+  "version": "0.2.0",
+  "description": "Predict whether an AI model will run on a hardware device: speed, memory, power, temperature, running cost and carbon, each with a low to high range.",
+  "mcpServers": {
+    "green-computer": {
+      "httpUrl": "https://thegreencomputer.com/mcp"
+    }
+  }
+}

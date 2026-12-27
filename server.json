@@ -1,0 +1,11 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.tsharan17/the-green-computer",
+  "title": "The Green Computer",
+  "description": "Predict if an AI model runs on a device: speed, memory, power, heat, cost and carbon, with ranges",
+  "version": "0.7.0",
+  "websiteUrl": "https://thegreencomputer.com",
+  "repository": { "url": "https://github.com/tsharan17/The-Green-Computer", "source": "github" },
+  "icons": [{ "src": "https://thegreencomputer.com/icon-512.png", "mimeType": "image/png", "sizes": ["512x512"] }],
+  "remotes": [{ "type": "streamable-http", "url": "https://thegreencomputer.com/mcp" }]
+}

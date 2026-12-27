@@ -1,6 +1,6 @@
-# The Green Computer for Claude
+# The Green Computer for AI assistants
 
-Ask Claude whether an AI model will run on a piece of hardware before you buy or build it. Claude gets
+Ask your AI assistant whether an AI model will run on a piece of hardware before you buy or build it. It gets
 predicted speed, memory, power, temperature, running cost and carbon, each with a low to high range, and
 suggestions for what to change.
 
@@ -14,7 +14,7 @@ suggestions for what to change.
 
 - **A connection** to The Green Computer's MCP server at `https://thegreencomputer.com/mcp`. It has six
   read-only tools and needs no account or key.
-- **A skill**, `predict-hardware-fit`, that helps Claude pick the right tool, pass your limits and explain
+- **A skill**, `predict-hardware-fit`, that helps the assistant pick the right tool, pass your limits and explain
   the result honestly.
 
 The plugin runs no code on your computer: no hooks, scripts or installs.
@@ -30,6 +30,21 @@ In Claude Code:
 
 In the Claude app, add the plugin, then turn on its connector on the plugin's page.
 
+In Codex:
+
+```
+codex plugin marketplace add tsharan17/The-Green-Computer
+codex plugin add the-green-computer@green-computer-plugins
+```
+
+In Gemini CLI:
+
+```
+gemini extensions install https://github.com/tsharan17/The-Green-Computer
+```
+
+Any other assistant that accepts a remote MCP server can use the address above.
+
 ## Know the limits
 
 - Every figure is a **prediction, not a measurement**. In the only real checks so far, on one computer,
@@ -40,7 +55,7 @@ In the Claude app, add the plugin, then turn on its connector on the plugin's pa
 
 ## Data
 
-When Claude uses a tool, it sends the values for that question to thegreencomputer.com, such as the model,
+When the assistant uses a tool, it sends the values for that question to thegreencomputer.com, such as the model,
 the device and your limits. It does not send your conversation or files. The server keeps recent answers in
 memory only, and counts requests by IP address for a short time to limit overuse.
 [Privacy Policy](https://thegreencomputer.com/#/legal/privacy)

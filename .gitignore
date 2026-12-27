@@ -22,3 +22,6 @@ frontend/playwright-report/
 
 # Marketing videos live outside the repository: they are over 1 GB
 /marketing/
+
+# Built by scripts/plugin_zip.py for the ChatGPT and Codex plugin portal
+/the-green-computer-plugin.zip
