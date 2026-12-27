@@ -190,3 +190,12 @@ def test_it_can_be_turned_off(tmp_path, monkeypatch):
     monkeypatch.setenv("GC_MCP", "0")
     with TestClient(create_app(f"sqlite:///{tmp_path / 'o.db'}", data_dir=str(tmp_path / "d"))) as c:
         assert rpc(c, "tools/list").status_code in (404, 405)
+
+
+def test_openai_domain_check_is_plain_text_and_off_until_a_token_is_set(client, monkeypatch):
+    path = "/.well-known/openai-apps-challenge"
+    monkeypatch.delenv("GC_OPENAI_APPS_CHALLENGE", raising=False)
+    assert client.get(path).status_code == 404
+    monkeypatch.setenv("GC_OPENAI_APPS_CHALLENGE", " token-123 ")
+    r = client.get(path)
+    assert (r.status_code, r.text) == (200, "token-123") and r.headers["content-type"].startswith("text/plain")

@@ -6,7 +6,7 @@ import os
 from contextlib import asynccontextmanager
 from pathlib import Path
 
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import HTMLResponse, Response
 from fastapi.staticfiles import StaticFiles
 from starlette.routing import Route
@@ -143,6 +143,15 @@ def create_app(db_url: str | None = None, data_dir: str | None = None) -> FastAP
     # For AI assistants (Model Context Protocol). GC_MCP=0 turns it off.
     if _flag("GC_MCP", True):
         app.router.routes.append(Route(MCP_PATH, endpoint=mcp))
+
+    # Proves to OpenAI that this domain is ours, for the ChatGPT and Codex plugin listing. The token is
+    # public. It is read at each request and nothing is served until one is set.
+    @app.get("/.well-known/openai-apps-challenge", include_in_schema=False)
+    def openai_apps_challenge() -> Response:
+        token = os.environ.get("GC_OPENAI_APPS_CHALLENGE", "").strip()
+        if not token:
+            raise HTTPException(status_code=404, detail="Not found")
+        return Response(token, media_type="text/plain")
 
     if STATIC_DIR.is_dir():
         app.mount("/", StaticFiles(directory=STATIC_DIR, html=True), name="ui")

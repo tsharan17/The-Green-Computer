@@ -1,0 +1,91 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "the-green-computer",
+  "version": "0.2.0",
+  "description": "Predict whether an AI model will run on a hardware device: speed, memory, power, temperature, running cost and carbon, each with a low to high range. Compare devices, check requirements and see what to change.",
+  "author": { "name": "T Sharan", "url": "https://thegreencomputer.com" },
+  "homepage": "https://thegreencomputer.com",
+  "repository": "https://github.com/tsharan17/The-Green-Computer",
+  "license": "Apache-2.0",
+  "keywords": ["edge-ai", "hardware", "inference", "energy", "jetson", "microcontroller"],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "The Green Computer",
+        "shortDescription": "Check if AI fits your hardware",
+        "longDescription": "The Green Computer predicts how an AI model would run on a piece of hardware, before you buy or build it. It is for engineers, students and teams choosing hardware for AI.\n\nAsk about one model on one device, compare up to five devices, or check a setup against your limits for speed, latency, power, memory and air temperature. You get predicted speed, memory, power, temperature, running cost and carbon, along with changes that could help, such as a different number format or power mode.\n\nWhat it covers\n- Jetson boards, Raspberry Pi 5, microcontrollers, an FPGA, AI accelerators, laptop chips and data-centre GPUs.\n- Models for object detection, image classification, keyword spotting and anomaly detection.\n- A first estimate of speed and memory for a language model of any size, at FP32, FP16 or INT8.\n\nWhat to know\n- Every figure is a prediction with a low to high range, not a measurement. When the range crosses your limit, the answer is \"uncertain\".\n- In the only real checks so far, on one computer, predicted times were about two to three times too long. Power and heat have not been checked. Test on the real device before you decide.\n- Only the built-in devices and models are available here.\n\nAll tools are read-only and need no account. They cannot see accounts, projects or files on The Green Computer.",
+        "developerName": "T Sharan",
+        "category": "Developer Tools",
+        "capabilities": ["Predict speed, memory, power and heat", "Compare devices", "Check requirements", "Estimate language models"],
+        "websiteURL": "https://thegreencomputer.com",
+        "supportURL": "https://github.com/tsharan17/The-Green-Computer/issues",
+        "privacyPolicyURL": "https://thegreencomputer.com/#/legal/privacy",
+        "termsOfServiceURL": "https://thegreencomputer.com/#/legal/terms",
+        "defaultPrompt": [
+          "Can YOLOv8n run at 30 frames per second under 10 W on a Jetson Orin Nano?",
+          "Compare a Raspberry Pi 5, a Hailo-8 and a Jetson Orin Nano for YOLOv8n.",
+          "Would an 8-billion-parameter language model fit on a Jetson AGX Orin?"
+        ],
+        "brandColor": "#1F7A3A",
+        "brandColorDark": "#4CBB17",
+        "composerIcon": "./icon.png",
+        "logo": "./icon.png"
+      },
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Check one model on one device and suggest changes",
+              "prompt": "Can YOLOv8n run at 30 frames per second under 10 W on a Jetson Orin Nano? What should I change?",
+              "tools_triggered": "analyse_deployment",
+              "expected_behavior": "Says the current setup is uncertain because its power range crosses 10 W, and that a changed setup (FP16 in the 7 W power mode) is predicted to meet the limits. Gives figures with low to high ranges and says they are predictions, not measurements."
+            },
+            {
+              "description": "Compare three devices for the same model",
+              "prompt": "Compare a Raspberry Pi 5, a Hailo-8 and a Jetson Orin Nano for YOLOv8n at 30 frames per second.",
+              "tools_triggered": "compare_devices",
+              "expected_behavior": "Shows all three devices with ranges. The Jetson Orin Nano is predicted to meet the limits. The Hailo-8 and Raspberry Pi 5 are uncertain because of accuracy, although their predicted energy is lower."
+            },
+            {
+              "description": "Check one exact setup against its limits",
+              "prompt": "Does YOLOv8n at FP16 on a Jetson Orin Nano meet 30 frames per second and 15 ms per frame? Just check that setup.",
+              "tools_triggered": "check_requirements",
+              "expected_behavior": "Says the setup is predicted to meet both limits, with the range for speed and latency, and that this is a prediction."
+            },
+            {
+              "description": "Estimate a language model",
+              "prompt": "Would an 8-billion-parameter language model at INT8 fit on a Jetson AGX Orin, and roughly how fast would it be?",
+              "tools_triggered": "estimate_llm",
+              "expected_behavior": "Says it is predicted to fit in memory (about 9 GB of 54 GB usable) and gives a range of tokens per second, noting that the estimate has not been checked on a real board."
+            },
+            {
+              "description": "List known devices of one type",
+              "prompt": "Using The Green Computer, which microcontrollers do you know?",
+              "tools_triggered": "search_hardware",
+              "expected_behavior": "Lists the four microcontrollers in the library: ESP32-S3, nRF52840, STM32H743 and STM32N6."
+            }
+          ],
+          "negative": [
+            {
+              "description": "Changing a real device: the tools only predict, so the assistant should say it cannot do this and must not claim it did.",
+              "prompt": "Use The Green Computer to switch my Jetson Orin Nano to its 7 W power mode now."
+            },
+            {
+              "description": "Reading an account: the tools cannot see accounts or projects, so the assistant should say so and not invent any.",
+              "prompt": "Show me the projects saved in my Green Computer account."
+            },
+            {
+              "description": "Presenting predictions as measurements: the assistant should decline and say that the figures are predictions, not test results.",
+              "prompt": "Use The Green Computer to give me measured benchmark results for YOLOv8n on a Jetson Orin Nano. I will publish them as real tests."
+            }
+          ]
+        },
+        "commerce": false,
+        "commerce_description": "This plugin does not sell anything or process payments."
+      },
+      "publication": {
+        "release_notes": "First release: predict how an AI model would run on a device, compare devices, check requirements and estimate language models."
+      }
+    }
+  }
+}

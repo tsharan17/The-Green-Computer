@@ -40,6 +40,21 @@ try it with `claude --plugin-dir ./plugin`. `backend/tests/test_plugin.py` keeps
 it in Claude's directory, submit this repository with the plugin path `plugin`. The directory refuses
 repositories over 50 MiB, so keep large media out. Raise `version` in `plugin.json` with every release.
 
+## Other AI apps
+
+They all use the same server and the same skill. Keep the plugin version equal in every manifest;
+`backend/tests/test_plugin.py` checks that.
+
+| App | Files | To list it |
+|---|---|---|
+| ChatGPT and Codex | `openai-plugin/`, with the skill and icon from `plugin/` | Verify your identity with OpenAI, run `python scripts/plugin_zip.py`, upload the ZIP at platform.openai.com/plugins and pass the domain check. Review also needs a demo video |
+| Cursor | `.cursor-plugin/marketplace.json`, `plugin/.cursor-plugin/plugin.json` | Submit the repository at cursor.com/marketplace/publish |
+| Gemini CLI | `gemini-extension.json`, `skills/` (a copy, because Gemini reads only the top of the repository) | Add the topic `gemini-cli-extension` to the GitHub repository; the gallery finds it |
+| Official MCP Registry | `server.json` (its version is the app's version) | `mcp-publisher login github`, then `mcp-publisher publish` |
+
+For OpenAI's domain check, set `GC_OPENAI_APPS_CHALLENGE` to the token from their portal and release. The site
+then serves it at `/.well-known/openai-apps-challenge`. The token is public.
+
 ## Privacy and safety
 
 - It cannot reach accounts, projects, uploads, measurements or any workspace's own devices.
@@ -55,6 +70,7 @@ repositories over 50 MiB, so keep large media out. Raise `version` in `plugin.js
 | `GC_MCP_REQUESTS_PER_MIN` | Requests per address | 300 |
 | `GC_MCP_RUNS_PER_MIN` | Analyses per address | 60 |
 | `GC_MCP_TOTAL_RUNS_PER_MIN` | Analyses for everyone together | 120 |
+| `GC_OPENAI_APPS_CHALLENGE` | OpenAI's domain check token | not set |
 
 Hosted assistants call from their provider's servers, so many people can share one address. Analyses also
 share the website's limit on how many run at once (`GC_MAX_CONCURRENT_ANALYSES`), and at most eight wait.
