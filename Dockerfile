@@ -18,7 +18,7 @@ COPY frontend/ ./
 RUN npx tsc --noEmit && npx vite build --outDir /ui-dist --emptyOutDir
 
 # ---- 2. the application ------------------------------------------------------------------
-FROM python:3.12-slim AS app
+FROM python:3.15-slim AS app
 ENV PYTHONUNBUFFERED=1 \
     PIP_NO_CACHE_DIR=1 \
     PIP_DISABLE_PIP_VERSION_CHECK=1 \
