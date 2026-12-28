@@ -1,4 +1,85 @@
-# Security audit: public beta (2026-12-07)
+# Security audit: domain and link reputation (2026-12-28)
+
+Why X refuses links to thegreencomputer.com, and whether the site or its code is the cause. Method: code
+review, read-only checks of the live site, dependency audits, git history scan and public reputation
+services. This is a self-review, not an outside penetration test. Fixes: [SECURITY_REMEDIATION.md](SECURITY_REMEDIATION.md).
+Live results: [DOMAIN_VERIFICATION.md](DOMAIN_VERIFICATION.md).
+
+## Root cause
+
+**The block most likely comes from the domain's past, not from this site.** X uses outside security vendors
+to judge links, and eight vendors currently call the domain phishing.
+
+| Date | What happened | Source |
+|---|---|---|
+| 2022-09-23 | Someone else registers the domain at another registrar | WHOIS history |
+| 2023-10-25 | It points to a server that has nothing to do with this project | VirusTotal passive DNS |
+| 2023-10-29 | It is in a list named "CERT.PL list of malicious domains"; two more lists follow by December | AlienVault OTX |
+| 2024-09 to 10 | The registration lapses and the domain is deleted | WHOIS history |
+| 2024-12-25 | It is in "Phishing Army Blocklist Extended" | AlienVault OTX |
+| 2026-12-24 | This project registers it as a new domain | registry record |
+| 2026-12-28 | 8 of 92 vendors on VirusTotal say phishing | VirusTotal |
+
+Two things add to it: the domain is four days old, which filters distrust (alphaMountain labels it "Newly
+Registered" as well), and an AI tool with a sign-in page on a new domain looks like many phishing sites.
+
+What is inferred: X does not say which vendor or rule it used, and the lists do not show what the old site
+contained. The dates show only that the listings came before this project.
+
+**No code change can remove an existing reputation block.** The vendors and X have to do that.
+
+## Findings
+
+No critical or high vulnerability was found.
+
+| # | Finding | Severity | Status |
+|---|---|---|---|
+| 1 | Domain flagged as phishing by 8 vendors | High (reach) | **Open**: needs the vendors and X |
+| 2 | The same pages answered on two addresses, with no redirect | Low | Fixed, not released |
+| 3 | The security policy allowed Razorpay's hosts although payments are off | Low | Fixed, not released |
+| 4 | No About page, and no contact in the page's HTML without JavaScript | Low | Fixed, not released |
+| 5 | No `security.txt` | Low | Fixed, not released |
+| 6 | Vite 6.4.5 development server advisory (GHSA-p4f5-76q4-ffq7) | Low, never shipped | Fixed: 6.4.6 |
+| 7 | Other development-only npm advisories (vitest's tooling) | Info, never shipped | Open: needs a major vitest update |
+| 8 | GHSA-rr9w-vmjp-9cg9 in Pillow is on the ignore list of `pip-audit` | Info | Accepted earlier; review at each update |
+| 9 | The first http request to the bare domain takes two redirects | Info | Accepted: set by the hosting |
+| 10 | Legal texts are marked as drafts awaiting legal review | Info | Open: needs a lawyer |
+
+## The 18 points checked
+
+| Point | Result |
+|---|---|
+| Malware-like JavaScript | None. No `eval`, no obfuscation, no injected HTML in the app's own code |
+| External and open redirects | None. 9 probes on each address stay on the site |
+| Third-party and tracking scripts | None load. Razorpay Checkout is built in but switched off |
+| Secrets | None in the files, in git history or in the live JavaScript |
+| Sign-in and sessions | scrypt passwords, hashed session tokens, two-step sign-in, sessions can be revoked |
+| Cross-site scripting | React escaping, escaped reports, no inline scripts allowed |
+| SQL injection | Queries go through SQLAlchemy; the only raw query in the app is `SELECT 1` |
+| Uploads | Size limits, code-carrying formats refused, stored by content hash, never executed by the server |
+| Admin routes | Refused without a 32+ character token; constant-time comparison, limited tries |
+| Executables | None tracked, only readable scripts |
+| Dependencies | `pip-audit`: none known apart from the ignored one; `npm audit` for shipped packages: 0 |
+| CORS | Not enabled: other sites cannot read answers |
+| Cookies | HttpOnly, Secure, SameSite=Lax |
+| Error messages | A request number, never a stack trace |
+| Mixed content | None |
+| URL parameters and redirect chains | `next`, `url` and similar are ignored |
+| Different answers by visitor type | None: crawlers and browsers get the same bytes |
+| Docker and deployment | Non-root user, pinned versions, secrets in Google Secret Manager, not in files |
+
+## Reasons a link filter can be wrong about this site
+
+- Old listings copied from vendor to vendor. G-Data and others are known to reuse partners' data, so one
+  correction can clear several, but that is not guaranteed.
+- A very new domain with little traffic.
+- The page needs JavaScript, so a simple scanner sees little text. It now also shows who runs the site.
+
+---
+
+# Earlier audit: public beta (2026-12-07)
+
+Kept as written. The site has since moved from Render to Google Cloud Run.
 
 Scope: the hosted product at https://the-green-computer.onrender.com and branch `public-beta`.
 Method: code review, a read-only probe of production (GET requests only, no data changed), a scan

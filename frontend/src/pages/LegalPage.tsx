@@ -55,6 +55,7 @@ export function LegalLinks() {
   return (
     <nav className="legal-links" aria-label="Legal">
       <button type="button" className="link legal-feedback" onClick={openFeedback}>Send feedback</button>
+      <a href="#/about">About and contact</a>
       <a href="#/legal/terms">Terms</a>
       <a href="#/legal/privacy">Privacy</a>
       <a href="#/legal/acceptable-use">Acceptable use</a>

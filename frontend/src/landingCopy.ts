@@ -70,3 +70,7 @@ export const FINAL_TRY = "Try an example";
 export function runs(text: string): [string, boolean][] {
   return text.split("**").map((t, i) => [t, i % 2 === 1] as [string, boolean]).filter(([t]) => t !== "");
 }
+
+export const ABOUT_INTRO =
+  "The Green Computer predicts how an AI model would run on a specific board or chip: its speed, memory, power, heat, energy, cost and carbon. It also shows what limits the setup and which change would help.";
+export const OPERATED_BY = "The Green Computer is operated by T Sharan.";

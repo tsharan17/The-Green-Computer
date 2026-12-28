@@ -62,7 +62,10 @@ privately to the maintainers rather than in a public issue.
   origin are refused.
 - Headers: Content-Security-Policy (`default-src 'self'`, no inline scripts, `object-src 'none'`),
   X-Frame-Options DENY, nosniff, no referrer. Fonts are bundled; the UI loads nothing from third
-  parties. User text in reports is HTML-escaped; downloads are served as attachments with sanitised
+  parties, except Razorpay Checkout on a server where Razorpay keys are set.
+- Pages have one address: with `GC_PUBLIC_URL=https://www.<domain>`, the bare domain redirects there. The
+  target comes from the setting, never from the request. `/.well-known/security.txt` gives the contact.
+- User text in reports is HTML-escaped; downloads are served as attachments with sanitised
   file names.
 
 ## Tenant isolation
@@ -136,8 +139,9 @@ pairing and revocation, and approved device runs.
 
 ## Tests that guard this
 
-## Tests that guard this
-
+- `tests/test_canonical_host.py`: the www redirect (one step, never off the site, never for `/mcp` or
+  `/api/`), the payment provider allowed only when configured, `security.txt`. `scripts/security_check.py`
+  checks the live site from outside.
 - `tests/api/test_security.py`: every API operation (from the OpenAPI schema) returns 401 without a
   session except an explicit public list; every state-changing operation returns 403 without the
   CSRF header; cookie flags and headers; escaping and safe file names.

@@ -17,7 +17,7 @@ import time
 from collections import defaultdict, deque
 from collections.abc import Iterator
 from contextlib import contextmanager
-from urllib.parse import quote
+from urllib.parse import quote, urlsplit
 
 from fastapi import HTTPException, Request
 from starlette.middleware.base import BaseHTTPMiddleware
@@ -354,16 +354,61 @@ async def raw_body(request: Request) -> bytes:
     return await request.body()
 
 
-# Razorpay Checkout (the optional "Buy me a coffee") is the only third party the page may load: its
-# script, its payment frame and the requests that frame's script makes. Nothing else is allowed.
+# The page loads nothing from third parties. The one exception is Razorpay Checkout (the optional "Buy me
+# a coffee"): its script, its payment frame and the requests that frame's script makes. It is allowed
+# only while Razorpay keys are configured, so a site without payments never names a payment host.
 RAZORPAY = "https://checkout.razorpay.com https://api.razorpay.com https://*.razorpay.com"
 CSP = (
+    "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; "
+    "connect-src 'self'; frame-src 'self' about:; base-uri 'self'; form-action 'self'; object-src 'none'; "
+    "frame-ancestors 'none'"
+)
+CSP_WITH_PAYMENTS = (
     f"default-src 'self'; script-src 'self' https://checkout.razorpay.com; style-src 'self' 'unsafe-inline'; "
     f"img-src 'self' data: https://*.razorpay.com; connect-src 'self' {RAZORPAY}; "
     f"frame-src 'self' about: {RAZORPAY}; base-uri 'self'; form-action 'self' {RAZORPAY}; object-src 'none'; "
     "frame-ancestors 'none'"
 )
-PERMISSIONS_POLICY = "camera=(), microphone=(), geolocation=(), usb=(), serial=(), bluetooth=(), payment=(self \"https://api.razorpay.com\")"
+PERMISSIONS_POLICY = "camera=(), microphone=(), geolocation=(), usb=(), serial=(), bluetooth=(), payment=()"
+PERMISSIONS_WITH_PAYMENTS = PERMISSIONS_POLICY.replace("payment=()", "payment=(self \"https://api.razorpay.com\")")
+
+
+def _payments_on() -> bool:
+    return all(os.environ.get(k, "").strip() for k in ("RAZORPAY_KEY_ID", "RAZORPAY_KEY_SECRET"))
+
+
+# Never redirected to the canonical host: programs use these (AI assistants post to /mcp, paired devices
+# and scripts call /api/, other services fetch /.well-known/) and many do not follow redirects.
+NOT_REDIRECTED = ("/api/", "/mcp", "/metrics", "/.well-known/")
+
+
+class CanonicalHost:
+    """Pages have one address. When GC_PUBLIC_URL is https://www.<domain>, a page asked for on the bare
+    <domain> is sent there, once and permanently. The target host always comes from the setting, never
+    from the request, so this cannot be used to send people to another site."""
+
+    def __init__(self, app, public_url: str) -> None:  # type: ignore[no-untyped-def]
+        self.app = app
+        self.target = public_url.rstrip("/")
+        host = urlsplit(self.target).netloc.lower()
+        self.bare = host.removeprefix("www.").encode() if host.startswith("www.") else None
+
+    async def __call__(self, scope, receive, send) -> None:  # type: ignore[no-untyped-def]
+        if (
+            self.bare
+            and scope["type"] == "http"
+            and scope["method"] in ("GET", "HEAD")
+            and dict(scope["headers"]).get(b"host", b"").lower() == self.bare
+            and not scope["path"].startswith(NOT_REDIRECTED)
+        ):
+            path = quote(scope["path"], safe="/:@!$&'()*+,;=~-._")
+            query = scope.get("query_string", b"").decode("latin-1")
+            url = f"{self.target}{path}" + (f"?{query}" if query else "")
+            # Browsers may keep a permanent redirect for good; an hour leaves room to change our mind.
+            headers = {"Location": url, "Cache-Control": "public, max-age=3600"}
+            await Response(status_code=301, headers=headers)(scope, receive, send)
+            return
+        await self.app(scope, receive, send)
 
 
 class OriginCheck(BaseHTTPMiddleware):
@@ -400,10 +445,11 @@ class SecurityHeaders(BaseHTTPMiddleware):
         resp.headers.setdefault("X-Content-Type-Options", "nosniff")
         resp.headers.setdefault("Referrer-Policy", "no-referrer")
         resp.headers.setdefault("X-Frame-Options", "DENY")
-        resp.headers.setdefault("Permissions-Policy", PERMISSIONS_POLICY)
+        payments = _payments_on()
+        resp.headers.setdefault("Permissions-Policy", PERMISSIONS_WITH_PAYMENTS if payments else PERMISSIONS_POLICY)
         resp.headers.setdefault("Cross-Origin-Opener-Policy", "same-origin-allow-popups")
         if not request.url.path.startswith(("/docs", "/redoc", "/openapi")):
-            resp.headers.setdefault("Content-Security-Policy", CSP)
+            resp.headers.setdefault("Content-Security-Policy", CSP_WITH_PAYMENTS if payments else CSP)
         if resp.headers.get("content-type", "").startswith("text/html"):
             # The page shell names the current release's hashed files: revalidate it on every visit so a
             # new release reaches returning visitors at once. Hashed /assets/ files keep their caching.

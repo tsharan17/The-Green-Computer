@@ -337,7 +337,8 @@ def test_api_docs_are_off_in_production_unless_published(tmp_path, monkeypatch):
     clear_custom_devices()
 
 
-def test_headers_allow_razorpay_checkout_and_nothing_else(app):
+def test_headers_allow_razorpay_checkout_and_nothing_else(app, razorpay):
+    """Only while payments are configured; tests/test_canonical_host.py checks that it is off otherwise."""
     with TestClient(app) as c:
         r = c.get(f"{P}/health")
         csp = r.headers["content-security-policy"]

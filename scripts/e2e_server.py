@@ -19,6 +19,9 @@ os.environ.update({
     "GC_SCRYPT_P": "1",
     "GC_SIGNUP_RATE_PER_HOUR": "1000",
     "GC_ANALYSE_RATE_PER_MIN": "0",
+    # Payments stay off, whatever keys a developer's .env holds.
+    "RAZORPAY_KEY_ID": "",
+    "RAZORPAY_KEY_SECRET": "",
 })
 backend = Path(__file__).resolve().parents[1] / "backend"
 sys.path.insert(0, str(backend))

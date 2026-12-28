@@ -142,7 +142,7 @@ start-up, about 145 MB after analyses, about 225 MB after drawing figures and ex
 ## Google Cloud Run
 
 `deploy/cloudrun/` holds the settings (`env.yaml`, nothing secret) and the deploy script. **Status:
-live at https://thegreencomputer.com since 2026-12-24.** The database stays on Neon and
+live at https://www.thegreencomputer.com since 2026-12-24.** The database stays on Neon and
 email on Brevo, so accounts and projects do not move.
 
 What is particular to Cloud Run, and how it is handled:
@@ -172,8 +172,10 @@ for production; the recommended route is a load balancer, which has a monthly ch
 
 Using your own domain:
 1. Map the domain, add the DNS records at your DNS provider, and wait for the certificate.
-2. Deploy again with `-PublicUrl https://<domain>`. This also turns off the service's own `run.app`
-   address, so the site answers only on the domain. Update the address in `frontend/index.html`,
+2. Map both `<domain>` and `www.<domain>`, then deploy again with `-PublicUrl https://www.<domain>`. This
+   also turns off the service's own `run.app` address. With a `www.` address set, pages asked for without
+   `www` are redirected to it; `/mcp`, `/api/` and `/.well-known/` keep answering on both, because AI
+   assistants, devices and scripts may not follow a redirect. Update the address in `frontend/index.html`,
    `robots.txt`, `sitemap.xml` and `.github/actions/green-check/action.yml`.
 3. Point the uptime monitor at the new address.
 
