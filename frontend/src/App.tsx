@@ -26,6 +26,7 @@ import { SkipLink } from "./components/PublicChrome";
 import ImpactPage from "./pages/ImpactPage";
 import LlmPage from "./pages/LlmPage";
 import ConnectPage from "./pages/ConnectPage";
+import AboutPage from "./pages/AboutPage";
 import LandingPage from "./pages/LandingPage";
 import { BetaBadge, BetaBanner, CoffeeFooter, CoffeeNavItem } from "./components/Beta";
 import InstallButton from "./components/Install";
@@ -98,6 +99,7 @@ export default function App() {
   if (page === "impact" || page === "capabilities") return <ImpactPage signedIn={!!me} />;
   if (page === "llm") return <LlmPage signedIn={!!me} />;
   if (page === "connect") return <ConnectPage signedIn={!!me} />;
+  if (page === "about") return <AboutPage signedIn={!!me} />;
   if (me === undefined) {
     return (
       <div className="boot" aria-busy="true" aria-live="polite">

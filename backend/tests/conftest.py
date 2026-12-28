@@ -28,6 +28,7 @@ def fresh_rate_limits():
     import app.security as sec
 
     sec.LIMITER.reset()
+    sec.REQUESTS.reset()
     yield
     # An app built on a test database may have pointed the shared limiter at it; that database can be
     # gone now, so go back to the in-memory limiter for the next test.

@@ -409,7 +409,7 @@ def estimate_language_model(
 def build_server() -> MCPServer:
     server = MCPServer(
         name="the-green-computer", title="The Green Computer", version=__version__, instructions=INSTRUCTIONS,
-        website_url="https://thegreencomputer.com", log_level=None,  # the app sets up logging
+        website_url="https://www.thegreencomputer.com", log_level=None,  # the app sets up logging
     )  # fmt: skip
     for name, title, fn in (
         ("search_hardware", "Search hardware", search_hardware),

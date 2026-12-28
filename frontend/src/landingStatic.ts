@@ -42,6 +42,6 @@ ${C.BETA_TEXT.map((t) => `<p>${esc(t)}</p>`).join("")}
 <p>${esc(C.FINAL_TEXT)}</p>
 <div class="pub-cta"><a class="btn-link primary" href="#/try">${esc(C.FINAL_TRY)}</a> <a class="btn-link" href="#/signup">${esc(C.CTA_SIGNUP)}</a></div></div></section>
 </main>
-<footer class="pub-foot"><nav class="legal-links" aria-label="Legal"><a href="#/legal/terms">Terms</a> <a href="#/legal/privacy">Privacy</a> <a href="#/legal/acceptable-use">Acceptable use</a> <a href="#/legal/data">Your data</a></nav></footer>
+<footer class="pub-foot"><p>${esc(C.OPERATED_BY)}</p><nav class="legal-links" aria-label="Legal"><a href="#/about">About and contact</a> <a href="#/legal/terms">Terms</a> <a href="#/legal/privacy">Privacy</a> <a href="#/legal/acceptable-use">Acceptable use</a> <a href="#/legal/data">Your data</a></nav></footer>
 </div>`;
 }

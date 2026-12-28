@@ -9,6 +9,7 @@ import json
 import re
 from dataclasses import dataclass
 
+from app.engine.intake_formats import parse_json
 from app.schemas.measurement import MeasurementIn
 
 _NUM = re.compile(r"-?\d+(?:\.\d+)?")
@@ -29,7 +30,7 @@ class PowerTrace:
 def parse_bench_json(text: str) -> list[MeasurementIn]:
     """Output of bench/run_benchmark.py (schema green-computer.bench/1) or a bare list."""
     try:
-        data = json.loads(text)
+        data = parse_json(text)
     except json.JSONDecodeError as e:
         raise MeasurementParseError(f"not valid JSON: {e}") from e
     records = data.get("records") if isinstance(data, dict) else data

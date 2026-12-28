@@ -13,7 +13,15 @@ from sqlalchemy.orm import Session
 from app import legal
 from app.auth import account_security as sec
 from app.auth import service as auth
-from app.auth.deps import COOKIE, CSRF_HEADER, Ctx, get_db, require_ctx, require_verified
+from app.auth.deps import (
+    COOKIE,
+    CSRF_HEADER,
+    Ctx,
+    get_db,
+    require_browser,
+    require_ctx,
+    require_verified,
+)
 from app.config import get_settings
 from app.db import repository as repo
 from app.db.models import TermsAcceptanceRow, UserRow
@@ -45,6 +53,15 @@ def _limit(request: Request, bucket: str, key: str, max_calls: int, window_s: fl
 
 def _raise(e: auth.AuthError) -> None:
     raise HTTPException(e.status, e.message) from e
+
+
+def _warn(request: Request, user: UserRow, subject: str, what: str) -> None:
+    """Tell the owner about a change an intruder would make. A failed delivery is logged, never raised."""
+    request.app.state.email_sender.send(
+        user.email, f"{subject}: The Green Computer",
+        f"{what}\n\nIf this was you, there is nothing to do. If not, choose a new password now, which signs out "
+        f"every device:\n{get_settings().public_url}/#/forgot\n",
+    )  # fmt: skip
 
 
 def _set_cookie(request: Request, response: Response, token: str) -> None:
@@ -232,6 +249,7 @@ def verify_email(body: EmailTokenIn, request: Request, db: Session = Depends(get
 def resend_verification(request: Request, ctx: Ctx = Depends(require_ctx), db: Session = Depends(get_db)) -> dict[str, Any]:
     s = get_settings()
     _limit(request, "verify-resend", str(ctx.user_id), 5, 3600.0)
+    _limit(request, "verify-resend-day", str(ctx.user_id), 10, 86400.0)  # the address may be a stranger's
     if ctx.user.email_verified_at is not None:
         return {"sent": False, "message": "This email is already confirmed."}
     token = sec.send_verification(db, ctx.user, request.app.state.email_sender, s.public_url)
@@ -242,10 +260,8 @@ def resend_verification(request: Request, ctx: Ctx = Depends(require_ctx), db: S
 
 
 @router.post("/mfa/setup")
-def mfa_setup(request: Request, ctx: Ctx = Depends(require_ctx), db: Session = Depends(get_db)) -> dict[str, Any]:
+def mfa_setup(request: Request, ctx: Ctx = Depends(require_browser), db: Session = Depends(get_db)) -> dict[str, Any]:
     """Start two-step sign-in: the secret to add to an authenticator app (shown once)."""
-    if ctx.via != "cookie":
-        raise HTTPException(403, "Set up two-step sign-in from the web app, not with an API token.")
     try:
         return sec.mfa_setup(db, ctx.user, _key(request))
     except auth.AuthError as e:
@@ -258,7 +274,7 @@ class CodeIn(BaseModel):
 
 
 @router.post("/mfa/enable")
-def mfa_enable(body: CodeIn, request: Request, ctx: Ctx = Depends(require_ctx), db: Session = Depends(get_db)) -> dict[str, Any]:
+def mfa_enable(body: CodeIn, request: Request, ctx: Ctx = Depends(require_browser), db: Session = Depends(get_db)) -> dict[str, Any]:
     _limit(request, "mfa-enable", str(ctx.user_id), 10, 900.0)
     try:
         codes = sec.mfa_enable(db, ctx.user, _key(request), body.code)
@@ -276,13 +292,14 @@ class MfaOffIn(BaseModel):
 
 
 @router.post("/mfa/disable")
-def mfa_disable(body: MfaOffIn, request: Request, ctx: Ctx = Depends(require_ctx), db: Session = Depends(get_db)) -> dict[str, Any]:
+def mfa_disable(body: MfaOffIn, request: Request, ctx: Ctx = Depends(require_browser), db: Session = Depends(get_db)) -> dict[str, Any]:
     _limit(request, "mfa-disable", str(ctx.user_id), 10, 900.0)
     try:
         sec.mfa_disable(db, ctx.user, _key(request), body.password, body.code)
     except auth.AuthError as e:
         _raise(e)
     audit.audit(db, "account.mfa_disabled", workspace_id=ctx.workspace_id, user_id=ctx.user_id, ip=ctx.ip)
+    _warn(request, ctx.user, "Two-step sign-in was turned off", "Two-step sign-in was turned off for your account.")
     return {"enabled": False}
 
 
@@ -346,6 +363,7 @@ def reset(body: ResetIn, request: Request, db: Session = Depends(get_db)) -> dic
         _raise(e)
     audit.audit(db, "account.password_reset", workspace_id=auth.default_workspace_id(db, user.id),
                 user_id=user.id, ip=client_ip(request))  # fmt: skip
+    _warn(request, user, "Your password was changed", "The password of your account was changed with a reset link.")
     return {"reset": True}
 
 
@@ -355,8 +373,9 @@ class ChangeIn(BaseModel):
 
 
 @router.post("/password/change")
-def change(body: ChangeIn, ctx: Ctx = Depends(require_ctx),
+def change(body: ChangeIn, request: Request, ctx: Ctx = Depends(require_browser),
            db: Session = Depends(get_db)) -> dict[str, Any]:  # fmt: skip
+    _limit(request, "password-check", str(ctx.user_id), 10, 900.0)
     try:
         auth.change_password(db, ctx.user, body.current_password, body.new_password)
     except auth.AuthError as e:
@@ -364,6 +383,7 @@ def change(body: ChangeIn, ctx: Ctx = Depends(require_ctx),
     n = auth.revoke_all(db, ctx.user_id, except_id=ctx.session.id)
     audit.audit(db, "account.password_changed", workspace_id=ctx.workspace_id, user_id=ctx.user_id,
                 ip=ctx.ip, detail={"other_sessions_signed_out": n})  # fmt: skip
+    _warn(request, ctx.user, "Your password was changed", "The password of your account was changed.")
     return {"changed": True, "other_sessions_signed_out": n}
 
 
@@ -398,7 +418,7 @@ def sessions(ctx: Ctx = Depends(require_ctx), db: Session = Depends(get_db)) -> 
 
 
 @router.post("/sessions/{session_id}/revoke")
-def revoke(session_id: int, ctx: Ctx = Depends(require_ctx),
+def revoke(session_id: int, ctx: Ctx = Depends(require_browser),
            db: Session = Depends(get_db)) -> dict[str, bool]:  # fmt: skip
     if not auth.revoke_session(db, session_id, ctx.user_id):
         raise HTTPException(404, "session not found")
@@ -412,12 +432,13 @@ class TokenIn(BaseModel):
 
 
 @router.post("/tokens", status_code=201)
-def create_token(body: TokenIn, ctx: Ctx = Depends(require_verified),
+def create_token(body: TokenIn, request: Request, ctx: Ctx = Depends(require_verified),
                  db: Session = Depends(get_db)) -> dict[str, Any]:  # fmt: skip
     """An API token for the CLI or scripts (Authorization: Bearer ...). Shown once. Tokens are made
     from a browser sign-in only, so a leaked token cannot make more of itself."""
     if ctx.via == "bearer":
         raise HTTPException(403, "Create tokens from the account page, not with another token.")
+    _limit(request, "tokens", str(ctx.user_id), 20, 3600.0)
     token, row = auth.create_session(db, ctx.user, days=body.days, kind="api", label=body.label,
                                      ip=ctx.ip)  # fmt: skip
     row.scope = body.scope
@@ -425,6 +446,8 @@ def create_token(body: TokenIn, ctx: Ctx = Depends(require_verified),
     audit.audit(db, "account.api_token_created", workspace_id=ctx.workspace_id,
                 user_id=ctx.user_id, target_type="session", target_id=row.id, ip=ctx.ip,
                 detail={"label": body.label, "scope": body.scope})  # fmt: skip
+    if body.scope == "full":
+        _warn(request, ctx.user, "A new API token was created", "An API token with full access to your account was created.")
     return {"id": row.id, "token": token, "scope": body.scope, "expires_at": row.expires_at.isoformat(),
             "note": "Copy it now: it is not shown again."}  # fmt: skip
 
@@ -436,7 +459,8 @@ class DeleteIn(BaseModel):
 
 @router.post("/account/delete")
 def delete_account(body: DeleteIn, response: Response, request: Request,
-                   ctx: Ctx = Depends(require_ctx), db: Session = Depends(get_db)) -> dict[str, Any]:  # fmt: skip
+                   ctx: Ctx = Depends(require_browser), db: Session = Depends(get_db)) -> dict[str, Any]:  # fmt: skip
+    _limit(request, "password-check", str(ctx.user_id), 10, 900.0)
     try:
         summary = auth.delete_account(db, ctx.user, body.password, body.confirm,
                                       request.app.state.blobs)  # fmt: skip

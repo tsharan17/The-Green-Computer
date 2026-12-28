@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from collections.abc import Iterator
 from datetime import UTC, datetime, timedelta
 from functools import partial
@@ -127,9 +128,11 @@ def add_member(body: MemberIn, request: Request, background: BackgroundTasks, ct
     audit.audit(db, "workspace.member_invited", workspace_id=ctx.workspace_id, user_id=ctx.user_id,
                 target_type="invitation", target_id=row.id, detail={"role": body.role}, ip=ctx.ip)  # fmt: skip
     url = get_settings().public_url
+    # Only words from the workspace name: strangers receive this, so it must not carry anyone's link.
+    team = " ".join(re.sub(r"[^\w '&()-]", " ", ws.name if ws else "").split())[:60]
     send = partial(
         request.app.state.email_sender.send, email, "You have been invited to a team on The Green Computer",
-        f"{ctx.user.email} invited you to the workspace \"{ws.name if ws else ''}\" as {body.role}.\n\n"
+        f"{ctx.user.email} invited you to the workspace \"{team}\" as {body.role}.\n\n"
         f"Sign in or create an account with this address to accept or decline:\n{url}/#/account\n\n"
         f"The invitation lasts {INVITE_DAYS} days. If you do not know this person, ignore this email.",
     )  # fmt: skip

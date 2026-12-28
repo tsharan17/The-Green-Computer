@@ -27,6 +27,13 @@ window.Razorpay = function (options) {
 };`;
 
 async function mockCoffee(page: Page, verify: { status: number; body: object }) {
+  // The test server has no Razorpay keys, so its content policy names no payment host. Allow Checkout's
+  // script on the page, as a server with keys does.
+  await page.route((u) => u.pathname === "/", async (r) => {
+    const res = await r.fetch();
+    const csp = res.headers()["content-security-policy"].replace("script-src 'self'", "script-src 'self' https://checkout.razorpay.com");
+    await r.fulfill({ response: res, headers: { ...res.headers(), "content-security-policy": csp } });
+  });
   const calls: { order: number; verify: unknown[] } = { order: 0, verify: [] };
   await page.route("https://checkout.razorpay.com/**", (r) => r.fulfill({ contentType: "application/javascript", body: FAKE_CHECKOUT }));
   await page.route("**/api/v1/support/coffee", (r) =>

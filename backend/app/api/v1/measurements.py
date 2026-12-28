@@ -6,7 +6,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
-from app.auth.deps import Ctx, get_db, require_ctx, require_writer
+from app.auth.deps import Ctx, get_db, limit_uploads, require_ctx, require_writer
 from app.data_loader import load_devices
 from app.db import repository as repo
 from app.engine.measure_parsers import (
@@ -101,6 +101,7 @@ def import_measurements(
     ambient_c: float | None = None,
     db: Session = Depends(get_db),
     ctx: Ctx = Depends(require_writer),
+    _ul: None = Depends(limit_uploads),
     data: bytes = Depends(raw_body),
 ) -> IngestOut:
     """Body is the raw text. `bench_json` carries everything; the power-trace formats need the

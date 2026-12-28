@@ -8,6 +8,7 @@ schematics, PCBs, RTL, netlists, assembly or firmware beyond what the parsers be
 
 from __future__ import annotations
 
+import json
 from typing import Any, Literal, TypedDict
 
 import yaml
@@ -180,11 +181,30 @@ CATEGORIES: list[dict] = [
 MAX_BYTES = {"model": 100 * 1024 * 1024, "hardware": 20 * 1024 * 1024}
 MAX_YAML_CHARS = 1024 * 1024  # a project or device file is a few KB; parsing YAML is slow
 
+MAX_NESTING = 50
+
+
+def parse_json(text: str) -> Any:
+    """Parse an uploaded JSON document; json.JSONDecodeError for bad input, too deep nesting included."""
+    try:
+        return json.loads(text)
+    except RecursionError:
+        raise json.JSONDecodeError("the file is nested too deeply", "", 0) from None
+
 
 def parse_yaml(text: str) -> Any:
     """Parse an uploaded YAML document as data; yaml.YAMLError for bad or oversized input."""
     if len(text) > MAX_YAML_CHARS:
         raise yaml.YAMLError("YAML files are limited to 1 MB; project and device files are far smaller")
+    # References let a 400-byte file unfold into gigabytes, and deep nesting exhausts the stack. Neither has
+    # a use in these files, so both are refused while the file is still a stream of events.
+    depth = 0
+    for ev in yaml.parse(text, Loader=getattr(yaml, "CSafeLoader", yaml.SafeLoader)):
+        if isinstance(ev, yaml.AliasEvent):
+            raise yaml.YAMLError("references (*name) are not accepted; write the value out")
+        depth += isinstance(ev, yaml.CollectionStartEvent) - isinstance(ev, yaml.CollectionEndEvent)
+        if depth > MAX_NESTING:
+            raise yaml.YAMLError("the file is nested too deeply")
     return yaml.load(text, Loader=getattr(yaml, "CSafeLoader", yaml.SafeLoader))  # noqa: S506
 
 

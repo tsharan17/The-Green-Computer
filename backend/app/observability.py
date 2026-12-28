@@ -153,6 +153,6 @@ def metrics_response(request: Request, metrics: Metrics, extra: dict[str, float]
     if not token:
         return PlainTextResponse("metrics are off (set GC_METRICS_TOKEN)\n", status_code=404)
     given = request.headers.get("authorization", "").removeprefix("Bearer ").strip()
-    if not hmac.compare_digest(given, token):
+    if not hmac.compare_digest(given.encode(), token.encode()):
         return PlainTextResponse("unauthorised\n", status_code=401, headers={"WWW-Authenticate": "Bearer"})
     return PlainTextResponse(metrics.render(extra), media_type="text/plain; version=0.0.4")

@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Only "/" is listed: the other public pages (#/try, #/how, #/llm, #/connect, #/legal/...) are hash routes,
+<!-- Only "/" is listed: the other public pages (#/try, #/how, #/llm, #/connect, #/about, #/legal/...) are hash routes,
      which crawlers treat as the same URL as "/". -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://thegreencomputer.com/</loc>
+    <loc>https://www.thegreencomputer.com/</loc>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>

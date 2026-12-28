@@ -4,6 +4,7 @@ import asyncio
 import logging
 import os
 from contextlib import asynccontextmanager
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request
@@ -11,7 +12,7 @@ from fastapi.responses import HTMLResponse, Response
 from fastapi.staticfiles import StaticFiles
 from starlette.routing import Route
 
-from app import __version__
+from app import __version__, legal
 from app.api.v1.auth import router as auth_router
 from app.api.v1.estimate import router as estimate_router
 from app.api.v1.executions import router as executions_router
@@ -40,7 +41,7 @@ from app.mcp_server import PATH as MCP_PATH
 from app.mcp_server import McpEndpoint
 from app.providers.email import make_email_sender
 from app.providers.storage import default_data_dir, make_blob_store
-from app.security import BodyLimit, IdBounds, OriginCheck, SecurityHeaders
+from app.security import BodyLimit, CanonicalHost, IdBounds, OriginCheck, SecurityHeaders
 from app.services import execution_service, hardware_service, measurement_service
 from app.services.workspace_data import sweep_retention
 
@@ -115,6 +116,7 @@ def create_app(db_url: str | None = None, data_dir: str | None = None) -> FastAP
     app.state.error_reporter = make_error_reporter()
     app.add_middleware(IdBounds)
     app.add_middleware(BodyLimit)  # innermost, so its 413 passes through the headers and logging below
+    app.add_middleware(CanonicalHost, public_url=settings.public_url)
     app.add_middleware(SecurityHeaders)
     app.add_middleware(OriginCheck, allowed=settings.allowed_origins)
     # Outermost: every request gets an id, a log line and a metric, and unhandled errors are reported.
@@ -152,6 +154,18 @@ def create_app(db_url: str | None = None, data_dir: str | None = None) -> FastAP
         if not token:
             raise HTTPException(status_code=404, detail="Not found")
         return Response(token, media_type="text/plain")
+
+    # Where to report a security problem (RFC 9116). Served only when a contact is configured.
+    @app.get("/.well-known/security.txt", include_in_schema=False)
+    def security_txt() -> Response:
+        contact = legal.contact_email()
+        if not contact:
+            raise HTTPException(status_code=404, detail="Not found")
+        expires = (datetime.now(UTC) + timedelta(days=180)).strftime("%Y-%m-%dT00:00:00Z")
+        lines = (f"Contact: mailto:{contact}", f"Expires: {expires}", "Preferred-Languages: en",
+                 f"Canonical: {settings.public_url}/.well-known/security.txt",
+                 f"Policy: {settings.public_url}/#/legal/acceptable-use")  # fmt: skip
+        return Response("\n".join(lines) + "\n", media_type="text/plain")
 
     if STATIC_DIR.is_dir():
         app.mount("/", StaticFiles(directory=STATIC_DIR, html=True), name="ui")

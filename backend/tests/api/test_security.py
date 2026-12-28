@@ -86,7 +86,7 @@ def test_https_behind_a_trusted_proxy_gets_hsts(app, monkeypatch):
     monkeypatch.setenv("GC_TRUST_PROXY", "1")
     with TestClient(app) as c:
         h = c.get(f"{P}/health", headers={"X-Forwarded-Proto": "https"}).headers
-        assert h["strict-transport-security"] == "max-age=31536000"
+        assert h["strict-transport-security"] == "max-age=31536000; includeSubDomains"
         assert "strict-transport-security" not in c.get(f"{P}/health").headers
 
 

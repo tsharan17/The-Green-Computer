@@ -1,7 +1,7 @@
 # Build and deploy The Green Computer to Cloud Run. First-time setup: docs/deploy.md, "Google Cloud Run".
 #
 #   deploy\cloudrun\deploy.ps1 -Project my-project
-#   deploy\cloudrun\deploy.ps1 -Project my-project -PublicUrl https://example.com
+#   deploy\cloudrun\deploy.ps1 -Project my-project -PublicUrl https://www.example.com
 param(
     [Parameter(Mandatory = $true)][string]$Project,
     [string]$Region = "us-east4",

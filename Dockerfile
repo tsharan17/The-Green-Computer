@@ -9,7 +9,8 @@
 # Configuration comes from the environment (see .env.example). No secret is baked into the image.
 
 # ---- 1. build the web UI -----------------------------------------------------------------
-FROM node:24.13.1-alpine AS ui
+# Base images follow their release line, so each deployment picks up the latest security fixes.
+FROM node:24-alpine AS ui
 WORKDIR /ui
 COPY frontend/package.json frontend/package-lock.json ./
 RUN npm ci
@@ -17,7 +18,7 @@ COPY frontend/ ./
 RUN npx tsc --noEmit && npx vite build --outDir /ui-dist --emptyOutDir
 
 # ---- 2. the application ------------------------------------------------------------------
-FROM python:3.12.7-slim AS app
+FROM python:3.12-slim AS app
 ENV PYTHONUNBUFFERED=1 \
     PIP_NO_CACHE_DIR=1 \
     PIP_DISABLE_PIP_VERSION_CHECK=1 \

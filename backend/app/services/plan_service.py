@@ -27,6 +27,7 @@ from app.schemas.model import ModelProfile
 from app.schemas.project import ProjectOut, ProjectSpec
 from app.schemas.results import Config, EvaluationResult, OptimisationResult
 from app.services import measurement_service as ms
+from app.services import quota
 from app.services.model_lookup import resolve_model
 
 
@@ -143,6 +144,7 @@ def _summary(base: dict[str, Any], plan: dict[str, Any]) -> dict[str, Any]:
 
 def save(db: Session, project: ProjectOut, ws: int, user_id: int | None, name: str, note: str,
          ids: list[str]) -> DesignPlanRow:  # fmt: skip
+    quota.check_rows(db, DesignPlanRow, ws, "plans")
     a = analyse(db, project, ids, ws)
     name = name.strip()[:200] or "Design plan"
     last = db.scalar(select(func.max(DesignPlanRow.version)).where(

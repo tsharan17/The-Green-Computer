@@ -1,7 +1,9 @@
 # Nightly encrypted database backup, kept 14 days as a workflow artifact. Encrypted because artifacts
-# of a public repository can be downloaded by others. Does nothing until both secrets are set:
+# of a public repository can be downloaded by others. Fails until both secrets are set, because a green run
+# that backed up nothing is worse than a red one:
 #   NEON_BACKUP_URL        the Neon connection string (postgresql://...?sslmode=require)
 #   BACKUP_PASSPHRASE      a long random value; keep a copy outside GitHub, or the backups are useless
+# scripts/setup_backups.ps1 sets both.
 # Restore: openssl enc -d -aes-256-cbc -pbkdf2 -pass env:BACKUP_PASSPHRASE -in backup.dump.enc -out backup.dump
 #          pg_restore --no-owner --dbname "$TARGET_URL" backup.dump
 name: backup
@@ -21,6 +23,11 @@ jobs:
       NEON_BACKUP_URL: ${{ secrets.NEON_BACKUP_URL }}
       BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
     steps:
+      - name: Check that backups are set up
+        if: ${{ env.NEON_BACKUP_URL == '' || env.BACKUP_PASSPHRASE == '' }}
+        run: |
+          echo "::error::No backup was made: set the NEON_BACKUP_URL and BACKUP_PASSPHRASE repository secrets."
+          exit 1
       - name: Dump and encrypt
         if: ${{ env.NEON_BACKUP_URL != '' && env.BACKUP_PASSPHRASE != '' }}
         run: |
