@@ -1,4 +1,38 @@
-# Security audit: domain and link reputation (2026-12-28)
+# Security audit: attacks on the service (2026-12-28)
+
+Every server route, parser and limit was read, then attacked on a throwaway local copy with the hosted
+settings. Hosting, DNS and repository settings were checked read-only. Nothing was attacked on the live site.
+This is a self-review, not an outside penetration test, and it cannot prove that no weakness is left.
+
+| # | Weakness | Severity | Status |
+|---|---|---|---|
+| 1 | The nightly database backup showed success but was skipped every night, because its two secrets are not set | High | The job now fails until they are set. **Open: run `scripts/setup_backups.ps1`** |
+| 2 | A read-only API token could invite an owner to a team, rename it, change how long data is kept and trigger that deletion | High | Fixed |
+| 3 | One small crafted file (200 KB) could hang the only server: 11 patterns in the chip, board and report readers | High (availability) | Fixed, and such files are now read in a separate process that is stopped after 20 s |
+| 4 | A 400-byte YAML file with nested references could unfold into gigabytes | Medium | Fixed: references refused |
+| 5 | With a stolen session, the account password could be guessed without limit (change password, delete account) | Medium | Fixed: 10 tries in 15 minutes |
+| 6 | An API token could sign out sessions and, with the password, change it, turn off two-step sign-in or delete the account | Medium | Fixed: browser sign-in only |
+| 7 | An account could fill the shared database with traces, devices, exports and other records | Medium | Fixed: caps per workspace |
+| 8 | Team invitations could carry a stranger's link, sent from our address | Medium | Fixed: links are removed |
+| 9 | No limit on ordinary requests or uploads per account | Medium | Fixed |
+| 10 | The model-run process received every server secret | Low (off on the hosted service) | Fixed |
+| 11 | Names from uploaded files could start a formula in exported spreadsheets | Low | Fixed |
+| 12 | Deeply nested YAML and JSON caused a server error | Low | Fixed |
+| 13 | The container's base images were pinned to old releases | Low | Fixed: follow the release line |
+| 14 | No warning to the owner when a password, two-step sign-in or full-access token changes | Low | Fixed: an email is sent |
+| 15 | Anyone with write access could push to `main` without passing checks | Medium | Fixed: pull request and five passing checks required |
+| 16 | The default build account in Google Cloud had the broad Editor role | Low | Fixed: it keeps only the build role |
+| 17 | DNSSEC is off for the domain | Low | **Open**: Hostinger does not offer it with its own nameservers |
+| 18 | One server copy, no paid traffic filter: a large flood can make the site slow or unreachable | Medium | Accepted for now; it also caps the bill |
+| 19 | Saved analyses counted towards a daily limit but not a total one | Low | Fixed: 1000 per workspace |
+| 20 | Secret scanning and vulnerability alerts were off for the public repository | Medium | Fixed: both on, and pushes that contain a known kind of secret are refused |
+
+New standing checks: CodeQL on every pull request and weekly, Dependabot update requests, and the attacks
+above as tests (`backend/tests/api/test_hardening.py`, `backend/tests/engine/test_hostile_files.py`).
+
+---
+
+# Domain and link reputation (2026-12-28)
 
 Why X refuses links to thegreencomputer.com, and whether the site or its code is the cause. Method: code
 review, read-only checks of the live site, dependency audits, git history scan and public reputation

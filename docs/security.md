@@ -44,6 +44,16 @@ privately to the maintainers rather than in a public issue.
   `rate_limits` table with atomic upserts (`GC_RATE_LIMIT_BACKEND=database`). On SQLite (one
   process) it stays in memory.
 
+- Checking the password of a signed-in account (change password, delete account): 10 tries in 15 minutes.
+- Per account on a shared server: 600 requests a minute, 120 uploads an hour, 12 heavy pages a minute.
+  Per workspace: 150 MB of files and exports, 50 custom devices, 1000 analyses, 2000 saved records of each other kind.
+
+## API tokens
+
+- A read-only token may read and calculate; `require_ctx` refuses every change it tries, on every route.
+- No token of any kind reaches the password, two-step sign-in, sessions or account deletion.
+- The owner gets an email when a full-access token is made, the password changes or two-step sign-in goes off.
+
 ## Device agents
 
 - Devices pair with a one-time code (15 minutes, stored hashed, rate-limited) and then authenticate
@@ -89,6 +99,10 @@ privately to the maintainers rather than in a public issue.
   a shell.
 - The optional AI assistant can only call engine tools; it cannot change hard requirements, and a
   guardrail rejects any number not present in a tool result.
+
+- On a shared server, PDFs and design files are read by `app/execution/parse_worker.py`: a separate process
+  without the server's secrets, with a time limit and, on Linux, a memory limit. A new parser of that kind
+  belongs in its list, and its text patterns must finish in linear time (`test_hostile_files.py`).
 
 ## Audit and usage
 

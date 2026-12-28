@@ -10,6 +10,7 @@ caller cannot even learn that they exist.
 
 from __future__ import annotations
 
+import re
 from collections.abc import Iterator
 from dataclasses import dataclass
 
@@ -18,11 +19,17 @@ from sqlalchemy.orm import Session
 
 from app.auth import service as auth
 from app.db.models import SessionRow, UserRow
-from app.security import client_ip
+from app.security import REQUESTS, _int_env, client_ip, limit_per_user
 
 COOKIE = "gc_session"
 CSRF_HEADER = "x-gc-csrf"
 SAFE_METHODS = {"GET", "HEAD", "OPTIONS"}
+# POST only because they take a document: these calculate an answer and change nothing. A read-only token
+# may call them and sign itself out; every other change is refused, whatever the route checks itself.
+READ_ONLY_POSTS = re.compile(
+    r"/(?:projects/\d+/fleet|hardware/custom/preview|hardware/parse-report|intake/validate/device-profile|"
+    r"reproduce/verify|auth/signout)$"
+)
 
 
 def get_db(request: Request) -> Iterator[Session]:
@@ -91,6 +98,19 @@ def require_ctx(request: Request, ctx: Ctx | None = Depends(optional_ctx)) -> Ct
     if ctx.via == "cookie" and request.method not in SAFE_METHODS:
         if request.headers.get(CSRF_HEADER) != "1":
             raise HTTPException(403, "Missing X-GC-CSRF header (cross-site request refused).")
+    if ctx.session.scope == "read" and request.method not in SAFE_METHODS and not READ_ONLY_POSTS.search(request.url.path):
+        raise HTTPException(403, "This token is read-only.")
+    wait = REQUESTS.check(f"u{ctx.user_id}", _int_env("GC_USER_REQUESTS_PER_MIN", 600), 60.0)
+    if wait is not None:
+        raise HTTPException(429, "Too many requests from your account. Try again in a moment.",
+                            headers={"Retry-After": str(int(wait) + 1)})  # fmt: skip
+    return ctx
+
+
+def require_browser(ctx: Ctx = Depends(require_ctx)) -> Ctx:
+    """Password, two-step sign-in, sessions and account deletion: a leaked token must not reach them."""
+    if ctx.via != "cookie":
+        raise HTTPException(403, "Do this from the account page, not with an API token.")
     return ctx
 
 
@@ -106,3 +126,13 @@ def require_writer(ctx: Ctx = Depends(require_verified)) -> Ctx:
     if not ctx.can_write:
         raise HTTPException(403, "Your role in this workspace is read-only.")
     return ctx
+
+
+def limit_uploads(ctx: Ctx = Depends(require_writer)) -> None:
+    """Reading a file is the most work one request can ask for."""
+    limit_per_user(ctx.user_id, "uploads", _int_env("GC_UPLOADS_PER_HOUR", 120), 3600.0, "uploads")
+
+
+def limit_heavy(ctx: Ctx = Depends(require_ctx)) -> None:
+    """Pages that recalculate for seconds each time they are opened."""
+    limit_per_user(ctx.user_id, "heavy", _int_env("GC_HEAVY_PER_MIN", 12), 60.0, "calculations")

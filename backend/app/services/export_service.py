@@ -32,6 +32,8 @@ from app.providers.artifacts import LABEL_TEXT, GeneratedArtifact
 from app.providers.storage import BlobStore
 from app.schemas.project import ProjectOut
 from app.schemas.results import OptimisationResult
+from app.security import csv_safe
+from app.services import quota
 from app.services.model_lookup import resolve_model
 
 INT8_MIN_COSINE = 0.99
@@ -187,7 +189,7 @@ def _csv(rows: list[dict[str, Any]], header: list[str]) -> bytes:
     w = csv.DictWriter(buf, fieldnames=header, extrasaction="ignore", lineterminator="\n")
     w.writeheader()
     for r in rows:
-        w.writerow({k: (json.dumps(v) if isinstance(v, (list, dict)) else v) for k, v in r.items()})
+        w.writerow({k: csv_safe(json.dumps(v) if isinstance(v, (list, dict)) else v) for k, v in r.items()})
     return buf.getvalue().encode("utf-8")
 
 
@@ -495,6 +497,7 @@ def _zip(files: dict[str, bytes]) -> bytes:
 
 def store(db: Session, blobs: BlobStore, ws: int, project_id: int, plan_id: int | None, kind: str,
           art: GeneratedArtifact, user_id: int | None) -> ExportRow:  # fmt: skip
+    quota.check_storage(db, ws, len(art.content))
     key, digest = blobs.put(f"ws{ws}", art.content)
     row = ExportRow(workspace_id=ws, project_id=project_id, plan_id=plan_id, kind=kind, filename=art.filename,
                     media_type=art.media_type, label=art.label, size_bytes=len(art.content), sha256=digest,

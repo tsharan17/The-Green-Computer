@@ -17,6 +17,7 @@ import time
 from collections import defaultdict, deque
 from collections.abc import Iterator
 from contextlib import contextmanager
+from typing import Any
 from urllib.parse import quote, urlsplit
 
 from fastapi import HTTPException, Request
@@ -101,6 +102,9 @@ class RateLimiter:
             if len(q) >= max_calls:
                 return window_s - (now - q[0])
             q.append(now)
+            if len(self._hits) > 20_000:  # forget callers with nothing recent, so the table stays small
+                for k in [k for k, v in self._hits.items() if not v or now - v[-1] > 86400]:
+                    del self._hits[k]
             return None
 
     def reset(self) -> None:
@@ -178,6 +182,8 @@ class SharedLimiter:
 
 
 LIMITER = SharedLimiter()
+# Counts every signed-in request, so it stays in memory instead of writing to the database each time.
+REQUESTS = RateLimiter()
 
 
 def configure_limiter(engine) -> str:  # type: ignore[no-untyped-def]
@@ -205,7 +211,15 @@ def _limit(request: Request, bucket: str, max_calls: int, window_s: float, what:
 
 def limit_datasheet(request: Request) -> None:
     """Reading a datasheet PDF is CPU heavy: a few per hour in the demo."""
-    _limit(request, "datasheet", _int_env("GC_DATASHEET_RATE_PER_HOUR", 5), 3600.0, "datasheet imports")
+    _limit(request, "datasheet", _int_env("GC_DATASHEET_RATE_PER_HOUR", 20), 3600.0, "datasheet imports")
+
+
+def limit_per_user(user_id: int, bucket: str, max_calls: int, window_s: float, what: str) -> None:
+    """Kept per account, so changing address does not reset it."""
+    wait = LIMITER.check(f"{bucket}:u{user_id}", max_calls, window_s)
+    if wait is not None:
+        raise HTTPException(429, f"Too many {what}. Try again in about {int(wait) + 1} seconds.",
+                            headers={"Retry-After": str(int(wait) + 1)})  # fmt: skip
 
 
 def limit_analyse(request: Request) -> None:
@@ -270,6 +284,11 @@ def limit_daily_runs(user_id: int) -> None:
             429, "You have reached today's limit of analyses on this free service. Try again tomorrow.",
             headers={"Retry-After": str(int(wait) + 1)},
         )  # fmt: skip
+
+
+def csv_safe(value: Any) -> Any:
+    """Spreadsheets run a cell that starts like a formula. Names come from uploaded files, so quote those."""
+    return f"'{value}" if isinstance(value, str) and value[:1] in ("=", "+", "-", "@", "\t", "\r") else value
 
 
 def attachment(filename: str) -> str:
@@ -458,5 +477,5 @@ class SecurityHeaders(BaseHTTPMiddleware):
         if _truthy(os.environ.get("GC_TRUST_PROXY")):  # TLS ends at the host's proxy (Render)
             scheme = request.headers.get("x-forwarded-proto", scheme).split(",")[0].strip()
         if scheme == "https":  # browsers keep to HTTPS for a year; never sent over plain http
-            resp.headers.setdefault("Strict-Transport-Security", "max-age=31536000")
+            resp.headers.setdefault("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
         return resp

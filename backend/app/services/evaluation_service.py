@@ -8,7 +8,7 @@ from app.engine.evaluator import evaluate, matches
 from app.engine.optimise import baseline_config, optimise
 from app.schemas.project import ProjectSpec
 from app.schemas.results import Config, EvaluationResult, OptimisationResult
-from app.services import advisor_service
+from app.services import advisor_service, quota
 from app.services import measurement_service as ms
 from app.services.model_lookup import resolve_model
 
@@ -17,6 +17,7 @@ def evaluate_project(
     db: Session, project_id: int, spec: ProjectSpec, config: Config | None,
     workspace_id: int | None = None, user_id: int | None = None,
 ) -> EvaluationResult:  # fmt: skip
+    quota.check_runs(db, project_id)
     ws = workspace_id
     model, hw = resolve_model(db, spec.model_id, ws), get_device(spec.device_id, ws)
     cfg = config or spec.baseline or baseline_config(hw, spec.cooling_id)
@@ -56,6 +57,7 @@ def optimise_project(
     db: Session, project_id: int, spec: ProjectSpec, workspace_id: int | None = None,
     user_id: int | None = None,
 ) -> OptimisationResult:  # fmt: skip
+    quota.check_runs(db, project_id)
     ws = workspace_id
     model, hw = resolve_model(db, spec.model_id, ws), get_device(spec.device_id, ws)
     result = optimise(

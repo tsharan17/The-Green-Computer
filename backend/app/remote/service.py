@@ -21,7 +21,7 @@ from app.engine.measurement_quality import assess
 from app.remote import protocol as P
 from app.schemas.measurement import MeasurementIn
 from app.schemas.project import ProjectOut
-from app.services import audit
+from app.services import audit, quota
 from app.services import measurement_service as ms
 
 PAIRING_MINUTES = 15
@@ -90,6 +90,7 @@ def device_view(r: RemoteDeviceRow) -> dict[str, Any]:
 def register(db: Session, ws: int, user: int | None, name: str, device_id: str) -> dict[str, Any]:
     if device_id not in load_devices(ws):
         raise RemoteError(f"unknown hardware profile '{device_id}'")
+    quota.check_rows(db, RemoteDeviceRow, ws, "devices")
     code = _code()
     row = RemoteDeviceRow(workspace_id=ws, name=name.strip()[:120] or "Device", device_id=device_id, status="pending",
                           pairing_hash=token_hash(_norm(code)), pairing_expires_at=_now() + timedelta(minutes=PAIRING_MINUTES),
@@ -165,6 +166,7 @@ def create_job(db: Session, ws: int, user: int | None, secret: bytes, rid: int, 
     errs = P.check_params(params)
     if errs:
         raise RemoteError("; ".join(errs))
+    quota.check_rows(db, RemoteJobRow, ws, "device runs")
     expires = _now() + timedelta(minutes=JOB_TTL_MINUTES)
     row = RemoteJobRow(workspace_id=ws, remote_device_id=r.id, project_id=project.id, artifact_id=a.id, status="queued",
                        payload={}, signature="", approved_by=user, expires_at=expires)  # fmt: skip

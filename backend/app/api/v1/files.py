@@ -21,25 +21,27 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from pydantic import ValidationError
 from sqlalchemy.orm import Session
 
-from app.auth.deps import Ctx, get_db, require_writer
+from app.auth.deps import Ctx, get_db, limit_uploads, require_writer
 from app.data_loader import load_devices, load_models
 from app.db import repository as repo
 from app.engine.datasheet_profile import extraction_from_scan
-from app.engine.datasheet_scan import scan_datasheet
+from app.engine.design_parsers import DesignParseError
 from app.engine.hwbuild import CustomHardwareSpec, build_custom
-from app.engine.intake_formats import parse_yaml
+from app.engine.intake_formats import parse_json, parse_yaml
 from app.engine.vendor_reports import detect, parse_power_csv, parse_report
+from app.execution.sandbox import parse_untrusted
 from app.schemas.hardware import HardwareProfile
 from app.sdk import ProjectFileError, load_project
-from app.security import limit_datasheet, max_custom_items, max_upload_bytes, raw_body
+from app.security import limit_datasheet, max_upload_bytes, raw_body
 from app.services import hardware_service as hw
+from app.services import quota
 
 router = APIRouter()
 
 MAX_FILE_BYTES = 20 * 1024 * 1024
 def _structured(text: str, name: str) -> dict[str, Any]:
     try:
-        doc = json.loads(text) if name.endswith(".json") else parse_yaml(text)
+        doc = parse_json(text) if name.endswith(".json") else parse_yaml(text)
     except (json.JSONDecodeError, yaml.YAMLError) as e:
         raise HTTPException(422, f"{name}: not valid {'JSON' if name.endswith('.json') else 'YAML'} ({e})") from e
     if not isinstance(doc, dict):
@@ -53,9 +55,7 @@ def _import_project(db: Session, doc: dict[str, Any], ws: int) -> dict[str, Any]
     created = None
     doc = dict(doc)
     if "custom" in doc:
-        cap = max_custom_items()
-        if cap and len(hw.list_drafts(db, ws)) >= cap:
-            raise HTTPException(503, "This workspace has reached its limit of custom devices.")
+        quota.check_devices(db, ws)
         try:
             created = hw.register_custom(db, CustomHardwareSpec.model_validate(doc.pop("custom")), ws)
         except ValidationError as e:
@@ -93,6 +93,7 @@ def inspect_file(
     supply_v: float | None = Query(None, gt=0),
     db: Session = Depends(get_db),
     ctx: Ctx = Depends(require_writer),
+    _ul: None = Depends(limit_uploads),
     data: bytes = Depends(raw_body),
 ) -> dict[str, Any]:
     ws = ctx.workspace_id
@@ -106,7 +107,11 @@ def inspect_file(
     if name.endswith(".pdf"):
         limit_datasheet(request)
         stem = filename.rsplit(".", 1)[0]
-        scan = scan_datasheet(data)
+        quota.check_devices(db, ws)
+        try:
+            scan = parse_untrusted("datasheet_pdf", data)
+        except DesignParseError as e:
+            raise HTTPException(422, str(e)) from e
         if not scan["candidates"]:
             raise HTTPException(422, scan["errors"][0] if scan["errors"] and not scan["n_pages"] else scan["message"])
         ex = extraction_from_scan(stem, scan["candidates"], filename)
@@ -172,4 +177,5 @@ def register_profile(
     if body.id in load_devices() and not body.id.startswith("custom-"):
         raise HTTPException(409, f"'{body.id}' is a built-in device; choose another id")
     prof = body if body.id.startswith("custom-") else body.model_copy(update={"id": f"custom-{body.id}"})
+    quota.check_devices(db, ctx.workspace_id)
     return hw.register_profile(db, prof, ctx.workspace_id)

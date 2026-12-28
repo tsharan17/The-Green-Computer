@@ -7,7 +7,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from app import __version__
-from app.auth.deps import Ctx, get_db, require_ctx, require_verified, require_writer
+from app.auth.deps import Ctx, get_db, limit_uploads, require_ctx, require_verified, require_writer
 from app.data_loader import load_devices
 from app.db import repository as repo
 from app.engine.workload.onnx_parser import ModelParseError, manual_profile
@@ -96,6 +96,7 @@ def upload_model(
     project_id: int | None = None,
     db: Session = Depends(get_db),
     ctx: Ctx = Depends(require_writer),
+    _ul: None = Depends(limit_uploads),
     data: bytes = Depends(raw_body),
 ) -> UploadOut:
     """Raw ONNX bytes in the request body (Content-Type: application/octet-stream).

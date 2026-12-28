@@ -22,22 +22,13 @@ from sqlalchemy.orm import Session
 
 from app.api.v1.routes import project_for
 from app.api.v1.support import require_admin
-from app.auth.deps import Ctx, get_db, optional_ctx, require_ctx, require_writer
+from app.auth.deps import Ctx, get_db, limit_uploads, optional_ctx, require_ctx, require_writer
 from app.data_loader import load_devices
-from app.engine.datasheet_scan import scan_datasheet
-from app.engine.design_parsers import (
-    DesignParseError,
-    detect_design_report,
-    parse_hls,
-    parse_kicad_pcb,
-    parse_kicad_sch,
-    parse_verilog,
-    parse_vivado_timing,
-)
+from app.engine.design_parsers import DesignParseError, detect_design_report
 from app.engine.elf_report import ElfError, check_against, elf_footprint
 from app.engine.hw_validate import template, validate_profile
 from app.engine.hwbuild import CustomHardwareSpec, build_custom
-from app.engine.intake_formats import MAX_BYTES, catalogue, parse_yaml, unsupported_for
+from app.engine.intake_formats import MAX_BYTES, catalogue, parse_json, parse_yaml, unsupported_for
 from app.engine.measure_parsers import (
     MeasurementParseError,
     parse_bench_json,
@@ -46,7 +37,8 @@ from app.engine.measure_parsers import (
 )
 from app.engine.vendor_reports import detect, parse_power_csv, parse_report
 from app.engine.workload.onnx_parser import ModelParseError
-from app.security import hosted, max_upload_bytes, raw_body
+from app.execution.sandbox import parse_untrusted
+from app.security import hosted, limit_datasheet, max_upload_bytes, raw_body
 from app.services import intake
 from app.services.capabilities import capabilities
 
@@ -138,6 +130,7 @@ def upload(
     dynamic_dim_default: int | None = Query(None, ge=1),
     db: Session = Depends(get_db),
     ctx: Ctx = Depends(require_writer),
+    _ul: None = Depends(limit_uploads),
     data: bytes = Depends(raw_body),
 ) -> dict[str, Any]:
     blobs = request.app.state.blobs
@@ -196,13 +189,12 @@ def upload(
                        f"{fp['machine']} {fp['type']}: {fp['flash_bytes'] / 1024:.1f} KB flash, "
                        f"{fp['ram_bytes'] / 1024:.1f} KB RAM (static).", report=fp)  # fmt: skip
 
-    design = {".kicad_sch": ("kicad_schematic", parse_kicad_sch), ".kicad_pcb": ("kicad_pcb", parse_kicad_pcb),
-              ".v": ("verilog", parse_verilog), ".sv": ("verilog", parse_verilog)}  # fmt: skip
+    design = {".kicad_sch": "kicad_schematic", ".kicad_pcb": "kicad_pcb", ".v": "verilog", ".sv": "verilog"}
     ext = next((e for e in design if name.endswith(e)), None)
     if ext is not None or (name.endswith(".xml") and detect_design_report(data[:200_000].decode("utf-8", "replace")) == "hls_report"):
-        kind, parser = design[ext] if ext is not None else ("hls_report", parse_hls)
+        kind = design[ext] if ext is not None else "hls_report"
         try:
-            rep = parser(data.decode("utf-8", errors="replace"))
+            rep = parse_untrusted(kind, data)
         except DesignParseError as e:
             art = store(kind, "invalid", {"errors": [str(e)]}, keep=False)
             return _answer(art, kind, "invalid", str(e))
@@ -210,14 +202,19 @@ def upload(
         return _answer(art, kind, "valid", _design_message(rep), report=_design_summary(rep), warnings=rep.get("warnings", []))
 
     if name.endswith(".pdf"):
-        rep = scan_datasheet(data)
+        limit_datasheet(request)
+        try:
+            rep = parse_untrusted("datasheet_pdf", data)
+        except DesignParseError as e:
+            art = store("datasheet_pdf", "invalid", {"errors": [str(e)]}, keep=False)
+            return _answer(art, "datasheet_pdf", "invalid", str(e))
         art = store("datasheet_pdf", rep["status"], rep, keep=rep["status"] != "invalid")
         return _answer(art, "datasheet_pdf", rep["status"], rep["message"], report=rep)
 
     text = data.decode("utf-8", errors="replace")
     if name.endswith((".yaml", ".yml", ".json")):
         try:
-            doc = json.loads(text) if name.endswith(".json") else parse_yaml(text)
+            doc = parse_json(text) if name.endswith(".json") else parse_yaml(text)
         except (json.JSONDecodeError, yaml.YAMLError) as e:
             art = store("structured", "invalid", {"errors": [f"not valid {'JSON' if name.endswith('.json') else 'YAML'}: {e}"]}, keep=False)
             return _answer(art, "structured", "invalid", f"The file is not valid {'JSON' if name.endswith('.json') else 'YAML'}: {e}")
@@ -299,7 +296,7 @@ def upload(
         if dtool is not None:
             kind = "hls_report" if dtool == "hls_report" else "vendor_report"
             try:
-                rep = parse_hls(text) if dtool == "hls_report" else parse_vivado_timing(text)
+                rep = parse_untrusted(dtool, data)
             except DesignParseError as e:
                 art = store(kind, "invalid", {"errors": [str(e)]}, keep=False)
                 return _answer(art, kind, "invalid", str(e))

@@ -32,7 +32,10 @@ class DesignParseError(ValueError):
 
 # --- S-expressions (KiCad) -------------------------------------------------------------------
 
-_TOKEN = re.compile(r'\(|\)|"(?:[^"\\]|\\.)*"|[^\s()"]+')
+# Uploaded text can be built to make a pattern rescan the file from every position, which takes hours on a
+# few hundred KB. So every pattern here either consumes what it scanned (unclosed quotes and comments run to
+# the end) or looks at a bounded length. tests/engine/test_hostile_files.py holds the known attacks.
+_TOKEN = re.compile(r'\(|\)|"(?:[^"\\]|\\.)*+(?:"|\\?\Z)|[^\s()"]+', re.S)
 SExpr = list[Any]
 
 
@@ -255,9 +258,9 @@ _KEYWORDS = {
 
 
 def _strip_comments(text: str) -> str:
-    text = re.sub(r"/\*.*?\*/", lambda m: "\n" * m.group(0).count("\n"), text, flags=re.S)
+    text = re.sub(r"/\*.*?(?:\*/|\Z)", lambda m: "\n" * m.group(0).count("\n"), text, flags=re.S)
     text = re.sub(r"//[^\n]*", "", text)
-    return re.sub(r'"(?:[^"\\\n]|\\.)*"', '""', text)
+    return re.sub(r'"(?:[^"\\\n]|\\.)*+(?:["\\]|(?=\n)|\Z)', '""', text)
 
 
 def _width(rng: str | None, params: dict[str, str]) -> int | str:
@@ -305,7 +308,7 @@ def _arith(expr: str) -> int | None:
 
 
 _PORT_DECL = re.compile(
-    r"\b(input|output|inout)\b\s*(?:wire|reg|logic|var|tri)?\s*(?:signed|unsigned)?\s*(\[[^\]]*\])?\s*"
+    r"\b(input|output|inout)\b\s*(?:wire|reg|logic|var|tri)?\s*(?:signed|unsigned)?\s*(\[[^\]]{0,200}\])?\s*"
     r"((?:(?!\b(?:input|output|inout)\b)[^;()])*)"  # names up to the next direction keyword
 )
 
@@ -327,27 +330,31 @@ def parse_verilog(text: str) -> dict[str, Any]:
     if len(text) > MAX_TEXT:
         raise DesignParseError("file too large to read")
     src = _strip_comments(text)
-    if re.search(r"\bentity\b.+\bis\b", src, re.I | re.S) and "module" not in src:
+    entity = re.search(r"\bentity\b", src, re.I)
+    if entity and "module" not in src and re.search(r"\bis\b", src[entity.end():], re.I):
         raise DesignParseError("This looks like VHDL. VHDL is not read yet; upload the Vivado "
                                "utilisation, power and timing reports instead.")  # fmt: skip
     modules: list[dict[str, Any]] = []
     warnings: list[str] = []
-    for m in re.finditer(r"\bmodule\s+(\w+)(.*?)\bendmodule\b", src, re.S):
+    module_start, module_end = re.compile(r"\bmodule\s+(\w+)"), re.compile(r"\bendmodule\b")
+    pos = 0
+    while (m := module_start.search(src, pos)) and (end := module_end.search(src, m.end())):
+        pos = end.end()
         if len(modules) >= MAX_MODULES:
             warnings.append(f"Only the first {MAX_MODULES} modules were read.")
             break
-        name, body = m.group(1), m.group(2)
+        name, body = m.group(1), src[m.end():end.start()]
         header_end = body.find(";")
         header, inner = (body[:header_end], body[header_end + 1 :]) if header_end >= 0 else (body, "")
         params: dict[str, str] = {}
-        for pm in re.finditer(r"\b(?:parameter|localparam)\b\s*(?:\w+\s+)?(?:\[[^\]]*\]\s*)?(\w+)\s*=\s*([^,;)]+)", body):
+        for pm in re.finditer(r"\b(?:parameter|localparam)\b\s*(?:\w+\s+)?(?:\[[^\]]{0,200}\]\s*)?(\w+)\s*=\s*([^,;)]+)", body):
             params.setdefault(pm.group(1), pm.group(2).strip())
         ports = _ports_from(header, params)
         if not ports:  # non-ANSI: names in the header, directions in the body
             ports = _ports_from(";".join(s for s in inner.split(";") if re.match(r"\s*(input|output|inout)\b", s)), params)
         instances: list[dict[str, Any]] = []
         for st in re.split(r";|\bbegin\b|\bend\b|\bgenerate\b|\bendgenerate\b", inner):
-            im = re.match(r"\s*(\w+)\s*(#\s*\((?:[^()]|\([^()]*\))*\))?\s*(\w+)\s*(\[[^\]]*\])?\s*\(", st)
+            im = re.match(r"\s*+(\w++)\s*+(#\s*\((?:[^()]|\([^()]*\))*+\))?\s*+(\w++)\s*+(\[[^\]]*\])?\s*+\(", st)
             if not im or im.group(1) in _KEYWORDS or im.group(3) in _KEYWORDS:
                 continue
             instances.append({"module": im.group(1), "name": im.group(3)})
@@ -393,7 +400,7 @@ def parse_vivado_timing(text: str) -> dict[str, Any]:
     if "wns_ns" not in summary:
         raise DesignParseError("no Design Timing Summary table (expected report_timing_summary output)")
     clocks: list[dict[str, Any]] = []
-    for m in re.finditer(r"^\s*(\S+)\s+\{([\d.\s]+)\}\s+([\d.]+)\s+([\d.]+)\s*$", text, re.M):
+    for m in re.finditer(r"^[ \t]*+(\S++)[ \t]++\{([\d. \t]+)\}[ \t]++([\d.]++)[ \t]++([\d.]++)[ \t\r]*+$", text, re.M):
         clocks.append({"name": m.group(1), "period_ns": float(m.group(3)), "frequency_mhz": float(m.group(4))})
     met = "All user specified timing constraints are met" in text
     failing = summary.get("tns_failing_endpoints", 0) or 0
@@ -406,8 +413,8 @@ def parse_vivado_timing(text: str) -> dict[str, Any]:
 
 
 def _xml_tag(text: str, tag: str) -> str | None:
-    m = re.search(rf"<{tag}>\s*([^<]+?)\s*</{tag}>", text)
-    return m.group(1) if m else None
+    m = re.search(rf"<{tag}>([^<]{{1,500}})</{tag}>", text)
+    return (m.group(1).strip() or None) if m else None
 
 
 def parse_hls(text: str) -> dict[str, Any]:
@@ -437,7 +444,7 @@ def parse_hls(text: str) -> dict[str, Any]:
                     break
         res_r: dict[str, float] = {}
         avail: dict[str, float] = {}
-        hm = re.search(r"\|\s*Name\s*\|(.*BRAM_18K.*)\|\s*$", text, re.M)
+        hm = re.search(r"^[ \t]*+\|[ \t]*+Name[ \t]*+\|(.{0,2000}BRAM_18K.{0,2000})\|[ \t\r]*$", text, re.M)
         if hm:
             cols = [c.strip() for c in hm.group(1).split("|")]
             for label, target in (("Total", res_r), ("Available", avail)):

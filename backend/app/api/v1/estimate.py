@@ -126,7 +126,7 @@ def funnel(request: Request, db: Session = Depends(get_db)) -> dict[str, Any]:
     given = request.headers.get("authorization", "").removeprefix("Bearer ").strip()
     if not token:
         raise HTTPException(404, "off (set GC_METRICS_TOKEN)")
-    if not hmac.compare_digest(given, token):
+    if not hmac.compare_digest(given.encode(), token.encode()):
         raise HTTPException(401, "unauthorised")
 
     def count(q: Any) -> int:

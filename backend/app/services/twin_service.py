@@ -19,7 +19,9 @@ from app.schemas.model import ModelProfile
 from app.schemas.project import ProjectOut, ProjectSpec
 from app.schemas.results import Config, OptimisationResult
 from app.schemas.twin import ExecutionTrace
+from app.security import csv_safe
 from app.services import measurement_service as ms
+from app.services import quota
 from app.services.model_lookup import resolve_model
 from app.twin.trace import build_trace
 
@@ -77,6 +79,7 @@ def compute_trace(db: Session, spec: ProjectSpec, cfg: Config, ws: int | None) -
 
 
 def store(db: Session, ws: int, project_id: int, user_id: int | None, trace: ExecutionTrace, label: str) -> int:
+    quota.check_rows(db, ExecutionTraceRow, ws, "traces")
     v = repo.current_version_row(db, project_id)
     t = trace.totals
     row = ExecutionTraceRow(
@@ -114,7 +117,7 @@ def _csv(rows: list[dict[str, Any]], header: list[str]) -> str:
     w = csv.DictWriter(buf, fieldnames=header, extrasaction="ignore", lineterminator="\n")
     w.writeheader()
     for r in rows:
-        w.writerow(r)
+        w.writerow({k: csv_safe(v) for k, v in r.items()})
     return buf.getvalue()
 
 

@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 
 from app.data_loader import DATA_DIR, get_device, load_devices
 from app.db import repository as repo
+from app.db.models import MeasurementRow
 from app.engine.calibration import CalibItem, fit_calibration
 from app.engine.measure_parsers import MeasurementParseError, parse_bench_json
 from app.schemas.measurement import (
@@ -17,6 +18,7 @@ from app.schemas.measurement import (
     VerifyRow,
     VerifySummary,
 )
+from app.services import quota
 from app.services.model_lookup import resolve_model
 
 MEASUREMENTS_DIR = DATA_DIR / "measurements"
@@ -71,6 +73,8 @@ def ingest(
     """Store measurements (idempotent on external_id) and refit each affected (device, precision)."""
     for m in records:
         _check_refs(db, m, ws)
+    if ws is not None:
+        quota.check_rows(db, MeasurementRow, ws, "measurements", len(records))
     stored: list[MeasurementOut] = []
     created = 0
     touched: set[tuple[str, str]] = set()

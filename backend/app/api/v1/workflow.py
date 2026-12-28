@@ -9,7 +9,7 @@ from fastapi import APIRouter, Depends, HTTPException, Response
 from sqlalchemy.orm import Session
 
 from app.api.v1.routes import project_for
-from app.auth.deps import Ctx, get_db, require_ctx
+from app.auth.deps import Ctx, get_db, limit_heavy, require_ctx
 from app.render import figures
 from app.services import plan_service as plans
 from app.services import workflow_service as wf
@@ -39,7 +39,8 @@ def project_recommendations(project_id: int, db: Session = Depends(get_db), ctx:
 
 
 @router.get("/projects/{project_id}/cooling-sweep")
-def project_cooling_sweep(project_id: int, db: Session = Depends(get_db), ctx: Ctx = Depends(require_ctx)) -> dict[str, Any]:
+def project_cooling_sweep(project_id: int, db: Session = Depends(get_db), ctx: Ctx = Depends(require_ctx),
+                          _hl: None = Depends(limit_heavy)) -> dict[str, Any]:
     """Temperature over ambient x input rate for every cooling option, and power mode x cooling."""
     try:
         return plans.cooling_sweep(db, project_for(db, ctx, project_id), ctx.workspace_id)

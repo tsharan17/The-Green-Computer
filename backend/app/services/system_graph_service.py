@@ -13,7 +13,7 @@ from app.db.models import ArtifactRow, ExecutionTraceRow, SystemGraphRow
 from app.engine import system_graph as sg
 from app.schemas.project import ProjectOut
 from app.schemas.system_graph import SystemGraph
-from app.services import audit
+from app.services import audit, quota
 
 # Artifact kinds whose stored validation report is a parsed design file the graph can use.
 GRAPH_KINDS = {"kicad_schematic", "kicad_pcb", "verilog", "hls_report", "vendor_report"}
@@ -63,6 +63,7 @@ def _save(db: Session, ws: int, project_id: int, g: SystemGraph, user: int | Non
     errs = sg.validate(g)
     if errs:
         raise GraphError("; ".join(errs))
+    quota.check_rows(db, SystemGraphRow, ws, "map versions")
     nxt = (db.scalar(select(func.max(SystemGraphRow.version)).where(SystemGraphRow.project_id == project_id)) or 0) + 1
     row = SystemGraphRow(workspace_id=ws, project_id=project_id, version=nxt, device_id=g.device_id,
                          schema_id=g.schema_id, note=note[:1000], source_artifacts=arts,

@@ -3,23 +3,20 @@
 from __future__ import annotations
 
 import json
-import os
 import subprocess
 import sys
 import time
-from pathlib import Path
 from typing import Any
 
-BACKEND_DIR = Path(__file__).resolve().parents[2]
+from app.execution.sandbox import BACKEND_DIR, child_env
 
 
 def run_worker(args: list[str], timeout_s: float) -> tuple[dict[str, Any], float]:
     """(result, wall seconds). Never raises for worker failures: they come back as ok=False."""
     t0 = time.perf_counter()
-    env = {**os.environ, "PYTHONPATH": str(BACKEND_DIR)}
     try:
         p = subprocess.run(
-            [sys.executable, "-m", "app.execution.worker", *args], cwd=str(BACKEND_DIR), env=env,
+            [sys.executable, "-m", "app.execution.worker", *args], cwd=str(BACKEND_DIR), env=child_env(),
             capture_output=True, text=True, timeout=timeout_s, check=False,
         )  # fmt: skip
     except subprocess.TimeoutExpired:
