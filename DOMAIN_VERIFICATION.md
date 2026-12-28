@@ -1,29 +1,29 @@
 # Domain verification
 
-Checked https://www.thegreencomputer.com on 2026-12-28 15:50 UTC: **12 passed, 8 failed, 2 for information**.
+Checked https://www.thegreencomputer.com on 2026-12-28 17:16 UTC: **19 passed, 1 failed, 2 for information**.
 Made by `python scripts/security_check.py --report DOMAIN_VERIFICATION.md`, which replaces everything above "Notes".
 
 | Test | Result | Evidence | Severity | What to do |
 |---|---|---|---|---|
 | 1. HTTP redirects to HTTPS | **PASS** | http://thegreencomputer.com/ -> 302 https://thegreencomputer.com/; http://www.thegreencomputer.com/ -> 302 https://www.thegreencomputer.com/ | None | None needed |
-| 2. Non-www redirects to www | **FAIL** | https://thegreencomputer.com/ -> 200 (no redirect) | Low | Release with GC_PUBLIC_URL set to the www address. |
-| 3. Canonical homepage returns 200 | **PASS** | 200 text/html; charset=utf-8, 8954 bytes | None | None needed |
-| 4. TLS certificate is valid | **PASS** | www.thegreencomputer.com: trusted, TLSv1.3, 86 days left; thegreencomputer.com: trusted, TLSv1.3, 86 days left | None | None needed |
+| 2. Non-www redirects to www | **PASS** | https://thegreencomputer.com/ -> 301 https://www.thegreencomputer.com/ | None | None needed |
+| 3. Canonical homepage returns 200 | **PASS** | 200 text/html; charset=utf-8, 9020 bytes | None | None needed |
+| 4. TLS certificate is valid | **PASS** | www.thegreencomputer.com: trusted, TLSv1.3, 85 days left; thegreencomputer.com: trusted, TLSv1.3, 85 days left | None | None needed |
 | 5. Security headers | **PASS** | HSTS, CSP, nosniff, Referrer-Policy and Permissions-Policy are set | None | None needed |
-| 5b. No third party can load on the page | **FAIL** | the policy allows *.razorpay.com, api.razorpay.com, checkout.razorpay.com | Low | Expected only while Razorpay payments are switched on. |
-| 6. robots.txt | **FAIL** | its Sitemap line does not use the canonical address | Low | Edit frontend/public/robots.txt and release. |
-| 7. sitemap.xml | **FAIL** | https://thegreencomputer.com/ is not a canonical address | Low | Edit frontend/public/sitemap.xml and release. |
-| 8. Open Graph, canonical, title | **FAIL** | og:url is https://thegreencomputer.com/; canonical is https://thegreencomputer.com/; image address is https://thegreencomputer.com/og-image.png | Low | Edit frontend/index.html and release. |
-| 9. X (Twitter) Card | **FAIL** | image address is https://thegreencomputer.com/og-image.png | Low | Edit frontend/index.html and release. |
-| 10. No unexpected redirects | **PASS** | redirects per address: https://www.thegreencomputer.com/: 0, https://thegreencomputer.com/: 0, http://www.thegreencomputer.com/: 1, http://thegreencomputer.com/: 1; none leaves the site | None | None needed |
+| 5b. No third party can load on the page | **PASS** | the policy names no other host and the page loads none | None | None needed |
+| 6. robots.txt | **PASS** | 200, allows crawlers, points to the canonical sitemap | None | None needed |
+| 7. sitemap.xml | **PASS** | 200, 1 canonical address(es), all answer 200 | None | None needed |
+| 8. Open Graph, canonical, title | **PASS** | complete; image 200, 1200x630; title: The Green Computer: will your AI model run on your hardware? | None | None needed |
+| 9. X (Twitter) Card | **PASS** | summary_large_image with title, description and image | None | None needed |
+| 10. No unexpected redirects | **PASS** | redirects per address: https://www.thegreencomputer.com/: 0, https://thegreencomputer.com/: 1, http://www.thegreencomputer.com/: 1, http://thegreencomputer.com/: 2; none leaves the site | None | None needed |
 | 11. No mixed content | **PASS** | page and 2 script/style files load nothing over http | None | None needed |
 | 12. No exposed secrets or files | **PASS** | 8 key patterns and private file names checked, none found | None | None needed |
 | 13. Public pages need no sign-in | **PASS** | X, Facebook, LinkedIn, Google crawlers get exactly what a browser gets; examples and policies are open | None | None needed |
 | 14. Private routes stay protected | **PASS** | /api/v1/auth/me 401, /api/v1/projects 401, /api/v1/auth/tokens 404, /api/v1/admin/feedback 401, /api/v1/admin/contributions 401, /metrics 404 | None | None needed |
 | 15. No open redirects | **PASS** | 9 probes, none leaves the site | None | None needed |
 | 16. AI assistants reach /mcp on both addresses | **PASS** | thegreencomputer.com 200, www.thegreencomputer.com 200 | None | None needed |
-| 17. Security contact (security.txt) | **FAIL** | answers 404 | Low | Set GC_CONTACT_EMAIL and release. |
-| R1. Domain age | **INFO** | registered 2026-12-24, 3 days ago; many filters distrust domains under about 30 to 90 days old | Medium | Only time fixes this. |
+| 17. Security contact (security.txt) | **PASS** | 200 with Contact and Expires | None | None needed |
+| R1. Domain age | **INFO** | registered 2026-12-24, 4 days ago; many filters distrust domains under about 30 to 90 days old | Medium | Only time fixes this. |
 | R2. Cloudflare malware filter | **PASS** | not blocked | None | None needed |
 | R3. Public threat lists (AlienVault OTX) | **FAIL** | CERT.PL list of malicious domains (list created 2023-10-29); DGA by Cybsec (list created 2023-11-22); Phishing Army Blocklist Extended (list created 2024-12-25) | High | Ask otx-support@alienvault.com to review them, giving the date you registered the domain. |
 | R4. Security vendor verdicts | **INFO** | check by hand: https://www.virustotal.com/gui/domain/thegreencomputer.com | High | Ask each vendor that flags the domain for a review; see SECURITY_AUDIT.md. |
