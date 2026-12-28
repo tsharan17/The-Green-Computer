@@ -58,7 +58,7 @@ Release first, so that reviewers see the finished site. Then:
    | alphaMountain | https://www.alphamountain.ai/false-positive/ or support@alphamountain.ai |
    | CyRadar | virustotal@cyradar.com |
    | Lionic | https://www.lionic.com/supports/report-false-positive/ |
-   | AlienVault OTX | otx-support@alienvault.com |
+   | AlienVault OTX | no working address: otx-support@alienvault.com bounced on 2026-12-28; needs an OTX account |
 
 2. **Reanalyse on VirusTotal** after the replies: https://www.virustotal.com/gui/domain/thegreencomputer.com
 3. **Ask X for a review**: https://help.x.com/forms/spam, "I'm not able to share a link in a Post".
