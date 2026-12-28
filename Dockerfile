@@ -10,7 +10,7 @@
 
 # ---- 1. build the web UI -----------------------------------------------------------------
 # Base images follow their release line, so each deployment picks up the latest security fixes.
-FROM node:24-alpine AS ui
+FROM node:26-alpine AS ui
 WORKDIR /ui
 COPY frontend/package.json frontend/package-lock.json ./
 RUN npm ci
