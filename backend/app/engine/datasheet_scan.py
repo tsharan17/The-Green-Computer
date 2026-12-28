@@ -68,8 +68,8 @@ def read_pdf(data: bytes) -> dict[str, Any]:
                     "errors": ["The PDF is password-protected; upload an unprotected copy."]}  # fmt: skip
         texts = [(p.extract_text() or "") for p in reader.pages[:MAX_PAGES]]
         n_total = len(reader.pages)
-    except Exception as e:  # noqa: BLE001 - any parse failure is a user-facing problem
-        return {"pages": [], "scanned_pages": [], "ocr": None, "errors": [f"Could not read this PDF: {e}"]}
+    except Exception:  # noqa: BLE001 - any parse failure is a user-facing problem
+        return {"pages": [], "scanned_pages": [], "ocr": None, "errors": ["Could not read this PDF. It may be damaged or protected by a password."]}
     scanned = [i for i, t in enumerate(texts) if len(t.strip()) < MIN_CHARS_PER_PAGE]
     ocr: dict[str, Any] | None = None
     if scanned:

@@ -161,9 +161,11 @@ def home_ok(s: Site) -> Result:
 
 def tls(s: Site) -> Result:
     seen, bad = [], []
+    context = ssl.create_default_context()
+    context.minimum_version = ssl.TLSVersion.TLSv1_2
     for host in dict.fromkeys((s.host, s.bare)):
         try:
-            with socket.create_connection((host, 443), TIMEOUT) as raw, ssl.create_default_context().wrap_socket(raw, server_hostname=host) as c:
+            with socket.create_connection((host, 443), TIMEOUT) as raw, context.wrap_socket(raw, server_hostname=host) as c:
                 days = int((ssl.cert_time_to_seconds(str(c.getpeercert()["notAfter"])) - time.time()) // 86400)
                 seen.append(f"{host}: trusted, {c.version()}, {days} days left")
                 if days < 14:

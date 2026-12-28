@@ -80,7 +80,8 @@ def test_the_payment_provider_is_allowed_only_when_payments_are_on(make, monkeyp
         monkeypatch.setenv("RAZORPAY_KEY_ID", "rzp_test_x")
         monkeypatch.setenv("RAZORPAY_KEY_SECRET", "y")
         h = c.get("/").headers
-        assert "https://checkout.razorpay.com" in h["content-security-policy"] and "razorpay" in h["permissions-policy"]
+        scripts = next(d for d in h["content-security-policy"].split("; ") if d.startswith("script-src"))
+        assert scripts.split() == ["script-src", "'self'", "https://checkout.razorpay.com"] and "razorpay" in h["permissions-policy"]
 
 
 def test_security_txt_names_the_contact_or_is_absent(make, monkeypatch):
